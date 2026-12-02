@@ -45,9 +45,9 @@ def enrolment_rows(table: pd.DataFrame, subject: str, enroll_k: int) -> pd.DataF
 def test_rows(table: pd.DataFrame, subject: str, group: Collection[str]) -> pd.DataFrame:
     """Return the attempts that test ``subject``'s template, with a ``label`` column.
 
-    The attempt owner's ID is renamed from ``subject`` to ``typist``: in these rows the
-    claimed identity (``subject`` argument) and the person who typed differ for impostors,
-    and keeping both under one name invites scoring against the wrong template.
+    The attempt owner's ID is renamed from ``subject`` to ``attempt_subject``, the brief's
+    name in ``scores.csv``: for impostors the claimed identity (``subject`` argument) and the
+    person who typed differ, and one name for both invites scoring against the wrong template.
 
     Raises:
         ValueError: ``subject`` is not a member of ``group``.
@@ -64,4 +64,4 @@ def test_rows(table: pd.DataFrame, subject: str, group: Collection[str]) -> pd.D
         & table["rep"].isin(IMPOSTOR_REPS)
     ]
     rows = pd.concat([genuine.assign(label=1), impostor.assign(label=0)], ignore_index=True)
-    return rows.rename(columns={"subject": "typist"})
+    return rows.rename(columns={"subject": "attempt_subject"})

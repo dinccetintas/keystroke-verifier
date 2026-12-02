@@ -47,7 +47,7 @@ def test_genuine_test_is_own_sessions_5_to_8():
     genuine = rows[rows["label"] == 1]
 
     assert len(genuine) == 200
-    assert set(genuine["typist"]) == {"s005"}
+    assert set(genuine["attempt_subject"]) == {"s005"}
     assert set(genuine["sessionIndex"]) == {5, 6, 7, 8}
 
 
@@ -56,17 +56,17 @@ def test_impostors_are_the_other_group_members_reps_1_to_10_of_sessions_5_to_8()
     impostor = rows[rows["label"] == 0]
 
     assert len(impostor) == 16 * 40
-    assert set(impostor["typist"]) == set(GROUP) - {"s005"}
+    assert set(impostor["attempt_subject"]) == set(GROUP) - {"s005"}
     assert set(impostor["sessionIndex"]) == {5, 6, 7, 8}
     assert set(impostor["rep"]) == set(range(1, 11))
-    assert (impostor.groupby("typist").size() == 40).all()
+    assert (impostor.groupby("attempt_subject").size() == 40).all()
 
 
 def test_subjects_outside_the_group_never_appear():
     """In dev-CV the training half is in the table but must not supply impostors."""
     rows = protocol.test_rows(TABLE, "s005", GROUP)
 
-    assert not set(rows["typist"]) & {"s090", "s091"}
+    assert not set(rows["attempt_subject"]) & {"s090", "s091"}
 
 
 def test_template_and_test_never_share_a_row():
