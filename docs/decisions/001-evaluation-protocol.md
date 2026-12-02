@@ -129,7 +129,7 @@ loaded. The A/A spread follows with decision 002.
 
 | ID | Outcome | Detail |
 | --- | --- | --- |
-| P1 | **Held** | 0.0912, inside [0.06, 0.13]; 0.7 published standard errors below 0.0962 |
+| P1 | **Held** | 0.0912, inside [0.06, 0.13]; 0.4 standard errors below 0.0962 (standard error of a 34-subject mean ≈ 0.0694 / √34 ≈ 0.012) |
 | P2 | **Held** | Same order as published: scaled Manhattan < Mahalanobis < Manhattan < Euclidean |
 | P3 | **Held, cause not isolated** | Per-subject mean EER at k = 200 is 0.1415 in our protocol against 0.0911 under Killourhy & Maxion on the same 34 subjects (both nearest-point). Two things differ between the protocols: impostor attempts (sessions 5-8 reps 1-10 against session 1 reps 1-5) and impostor pool (16 against 33 subjects). The prediction's reason, impostor practice, is the likelier cause but was not tested on its own |
 | P4 | **Held** | k = 10 is worse on all four pooled metrics, by 0.12 AUC |
