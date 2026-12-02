@@ -28,3 +28,19 @@ Mean width of the per-fold 95% subject-bootstrap interval (pooled, 1000 replicat
 | --- | --- | --- | --- | --- |
 | 10 | 0.1697 | 0.2991 | 0.1428 | 0.1642 |
 | 200 | 0.0757 | 0.2916 | 0.3291 | 0.0952 |
+
+## A/A — baseline against itself, resampled templates (2026-12-02, commit `1530aa3`)
+
+- Command: `uv run python scripts/aa_test.py`. 5 arm pairs x 10 folds, paired
+  subject-block bootstrap (1000 replicates). True difference is zero by construction.
+
+| enroll_k | metric | coverage of 0 | sd per-fold diff | mean CI width | max abs 10-fold mean diff | sd 10-fold mean diff |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 | auc | 0.96 | 0.0184 | 0.0778 | 0.0079 | 0.0063 |
+| 10 | fpr@tpr0.95 | 0.94 | 0.0752 | 0.2272 | 0.0618 | 0.0417 |
+| 10 | fnr@tnr0.99 | 0.96 | 0.0338 | 0.1428 | 0.0136 | 0.0088 |
+| 10 | eer | 0.98 | 0.0240 | 0.0957 | 0.0058 | 0.0038 |
+| 200 | auc | 0.90 | 0.0031 | 0.0114 | 0.0015 | 0.0011 |
+| 200 | fpr@tpr0.95 | 1.00 | 0.0147 | 0.0626 | 0.0051 | 0.0040 |
+| 200 | fnr@tnr0.99 | 0.94 | 0.0264 | 0.0989 | 0.0123 | 0.0076 |
+| 200 | eer | 0.96 | 0.0043 | 0.0153 | 0.0021 | 0.0012 |
