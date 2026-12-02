@@ -14,7 +14,10 @@ protokolü kendi cümlelerimizle yazmak. Henüz veri indirilmedi, model kodu yok
   karar şablonu, `make setup/test/lint/submission`.
 - Doğrulandı: testler ve lint yeşil; `make submission` çıktısında `study/` yok.
 
-## Sıradaki adımlar (plan → "Takvim", Gün 1)
+## Sıradaki adımlar
+
+Ayrıntılı ve onaylı Gün 1 planı: `study/plans/day1.md`. Bölüm A (protokol, wiki, Karar 001) bu
+oturumda; Bölüm B (yürüyen iskelet, B1-B13) yeni oturumda. Özet:
 
 1. Brief'i birlikte oku; ilk wiki sayfası: doğrulama metrikleri (TPR, FPR, ROC, EER, çalışma noktası).
 2. Karar 001: protokol yorumu, dev-CV fold şeması, birincil seçim metriği.
@@ -30,8 +33,9 @@ Gün 1 kapısı: hat uçtan uca dev'de çalışıyor.
 
 - Kullanıcı başlangıç sorularını henüz yanıtlamadı (kişi-ayrık bölme neden, oturum 5-8 neden,
   accuracy neden yetersiz). Anlatımın derinliği cevaplara göre ayarlanacak.
-- Killourhy & Maxion protokolünün ayrıntıları ve Aalto üzerinde embedding eğiten önceki çalışmalar
-  kaynağından doğrulanacak (literatür çıpası, Gün 1).
+- Killourhy & Maxion protokolü ve yayınlanan sonuçlar CMU sayfasından doğrulandı
+  (`study/plans/day1.md`, "Bugün kaynağından doğrulananlar"). Aalto üzerinde embedding eğiten önceki
+  çalışmalar henüz doğrulanmadı.
 
 ## Bilinen ortam gerçekleri
 
