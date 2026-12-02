@@ -5,6 +5,7 @@ Bu klasör teslim paketine girmez (`.gitattributes` içinde `export-ignore`).
 | Dosya | Ne için |
 | --- | --- |
 | `brief.md` | Bize verilen problem metni, değiştirilmeden. |
+| `STATE.md` | Güncel durum ve oturumlar arası devir. Her oturum sonunda baştan yazılır. |
 | `plan.md` | Onaylanan araştırma ve çalışma planı. |
 | `journal.md` | Tarihli günlük: ne yaptık, ne öğrendik, kaç saat. |
 | `wiki/` | Kavram sayfaları. Her kavram, onu kullanan koddan önce yazılır. |
