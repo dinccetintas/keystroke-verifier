@@ -40,6 +40,9 @@ Gün 1 kapısı: hat uçtan uca dev'de çalışıyor; eval için hiçbir sayı �
 
 ## Açık konular
 
+- **Eğitim maliyeti ve kişi sayısı (kullanıcı sorusu, Gün 1):** dış veri bootstrap/skorlama maliyetini
+  değiştirmez (val hep 17 CMU kişisi); eğitimi ve × 10 fold'u büyütür. Gün 2'de kişi sayısı seçilmeden önce
+  epoch süresi alt kümede ölçülüp ölçeklenir; Gün 4 kimlik sayısı eğrisi doyma noktasını gösterir.
 - **Veri seti taraması Gün 2'nin ilk işi** (kullanıcı kararı: önce Gün 1 bitsin). Alt-ajanla yapılacak,
   sonuç `docs/dataset_survey.md`'ye; kullanılacak setleri kullanıcı seçer.
 - Aalto üzerinde embedding eğiten önceki çalışmalar henüz doğrulanmadı (literatür çıpası).
