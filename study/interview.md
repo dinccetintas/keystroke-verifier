@@ -39,6 +39,9 @@ Her soru için: senin ilk cevabın, eksik kalan nokta, ve mülakatta verilecek t
   17 kişi ve iki enrolment boyutuyla 28.560. Dev kişileri skor dosyasında hiç yok; paylaşılan her şey
   onlardan öğreniliyor."
 - **Tuzak:** k=10'da s004'ün geri kalan oturum 1-4 denemeleri hiç kullanılmaz.
+- **Karıştırılan nokta (2026-12-02):** "s008, k=200, şablon hangi denemeler?" sorusuna test setiyle
+  cevap verildi. Ayrım: şablon *geçmiş* (oturum 1-4, kayıt anı), test *gelecek* (oturum 5-8, sonraki
+  girişler). k yalnızca şablonun boyutunu değiştirir; test iki k'da da aynıdır.
 
 ### S5. Normalizasyon kohortu olarak diğer 16 eval kişisini neden kullanamayız?
 
