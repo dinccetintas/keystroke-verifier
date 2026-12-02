@@ -2,3 +2,6 @@
 # repository so it is backed up, but `git archive` leaves it out of the
 # submission package.
 study/ export-ignore
+
+# Session instructions for the coding assistant: working material, not part of the submission.
+CLAUDE.md export-ignore
