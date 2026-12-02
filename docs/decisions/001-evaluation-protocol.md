@@ -1,7 +1,7 @@
 # 001 — Evaluation protocol, development cross-validation and pre-registered predictions
 
 - **Date:** 2026-12-02
-- **Status:** proposed
+- **Status:** accepted (2026-12-02); section 3 deferred to decision 002
 - **Phase:** protocol
 
 ## Question
@@ -68,6 +68,11 @@ inside a half) on Day 4.
   halves are never pooled, because each half has its own encoder and score scale.
 - Normalisation cohorts, two-class backgrounds and feature statistics come from the training half
   (plus external data where used), never from the validation half.
+- External (Part 1) data never changes this scheme. It may serve as training identities and as
+  cohort or background, always on the training side of a half; the rehearsal and the final
+  evaluation stay on CMU subjects under the brief's protocol. "Without Part 1 data" means no external
+  data in any role. If external data helps, it also shrinks the main cost of option A (only 17 CMU
+  training identities).
 
 ## 3. Selection metric — pending
 
@@ -101,7 +106,19 @@ To be filled on Day 1, part B: the ten halves' baseline table, the P1-P5 outcome
 
 ## Decision
 
-To be filled once accepted.
+Accepted on 2026-12-02:
+
+- The protocol reading in section 1.
+- Option A for development cross-validation: repeated two-fold, 17/17 halves, 5 repetitions,
+  seeded and stored splits, pooled metrics computed within each half.
+- Predictions P1-P5 as written, including the [0.06, 0.13] band for P1. The band is not widened
+  after the result is seen.
+
+Deferred: the primary selection metric and the smallest difference treated as real (decision 002,
+after the baseline's noise has been measured).
+
+What we give up: cross-validation trains encoders on 17 CMU identities instead of 34, so it is
+pessimistic for learned encoders. The gap is measured with an identity-count curve on Day 4.
 
 ## Sources
 

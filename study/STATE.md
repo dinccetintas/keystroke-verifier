@@ -1,49 +1,55 @@
 # Durum
 
-_Son güncelleme: 2026-12-02, planlama oturumu sonu._
+_Son güncelleme: 2026-12-02, Gün 1 Bölüm A sonu._
 
 ## Neredeyiz
 
-Plan onaylandı, repo iskeleti kuruldu. **Gün 1, adım 1 başlıyor:** brief'i birlikte okumak ve
-protokolü kendi cümlelerimizle yazmak. Henüz veri indirilmedi, model kodu yok.
+**Gün 1, Bölüm A bitti** (protokol, wiki, Karar 001). **Sıradaki: Gün 1, Bölüm B — yürüyen iskelet**,
+yeni oturumda. Henüz veri indirilmedi, pipeline kodu yok. Dal: `day1-protocol-baseline`.
 
 ## Biten
 
-- Onaylı plan: `study/plan.md` (v2, mülakatçı eleştirisinden sonra).
-- İskelet: kilitli ortam (Python 3.13, uv), `evaluate.py` (brief'ten bayt bayt), scorer için 3 test,
-  karar şablonu, `make setup/test/lint/submission`.
-- Doğrulandı: testler ve lint yeşil; `make submission` çıktısında `study/` yok.
+- Onaylı genel plan `study/plan.md`; onaylı Gün 1 planı `study/plans/day1.md`.
+- İskelet: kilitli ortam (Python 3.13, uv), `evaluate.py` (brief'ten bayt bayt), scorer için 3 test.
+- Wiki: `00-sozluk`, `01-dogrulama-metrikleri`, `02-sizinti-ve-bolme`, `03-skor-normalizasyonu`.
+- Soru bankası `study/interview.md`: S1-S5.
+- **Karar 001 kabul edildi** (`docs/decisions/001-evaluation-protocol.md`): protokol yorumu; dev-CV =
+  tekrarlı 17/17 iki yarı × 5 tekrar, seed'li; pooled metrik yarı içinde hesaplanıp ortalanır; dış veri
+  yalnızca eğitim tarafında (kimlik, kohort, arka plan), sınav hep CMU; tahminler P1-P5, P1 bandı
+  [0,06; 0,13] sonradan genişletilmez. Birincil metrik Karar 002'ye ertelendi.
 
-## Sıradaki adımlar
+## Sıradaki adımlar (ayrıntı: `study/plans/day1.md`, "Bölüm B")
 
-Ayrıntılı ve onaylı Gün 1 planı: `study/plans/day1.md`. Bölüm A (protokol, wiki, Karar 001) bu
-oturumda; Bölüm B (yürüyen iskelet, B1-B13) yeni oturumda. Özet:
+1. B1-B3: CMU indirme (yayınlanan MD5 `470235f96568f28f9ea0da62234ec857`), bölme, yalnızca-dev yükleyici.
+2. B4-B8: protokol, scaled Manhattan, CV yarıları, skorlama, bootstrap — hepsi önce testle.
+3. B9-B10: `make dev-baseline`, Killourhy & Maxion kontrolü; P1-P5'i sına, Karar 001 "Evidence"a yaz.
+4. B11: gürültü tabanı ve A/A testi → Karar 002 (birincil metrik, "sonuçsuz" eşiği).
+5. B12-B13: rapor iskeleti, bağımsız denetçi, anlat-geri, kullanıcı onayıyla `main`'e birleştirme.
 
-1. Brief'i birlikte oku; ilk wiki sayfası: doğrulama metrikleri (TPR, FPR, ROC, EER, çalışma noktası).
-2. Karar 001: protokol yorumu, dev-CV fold şeması, birincil seçim metriği.
-   Öneriler planda: tekrarlı kişi-ayrık 2-fold (17/17, 5 tekrar); birincil metrik dev-CV pooled AUC
-   (k=200 ve k=10 ortalaması). Metrik kararı baseline gürültüsü ölçüldükten sonra kesinleşir.
-3. Yürüyen iskelet: CMU'yu indir (checksum), yalnızca dev yükle, scaled Manhattan (önce test),
-   dev fold'larında `scores.csv` biçimi → scorer → bootstrap. Killourhy & Maxion kontrolü (kabul bandı
-   önceden yazılır), gürültü tabanı. Rapor iskeleti açılır.
+Gün 1 kapısı: hat uçtan uca dev'de çalışıyor; eval için hiçbir sayı üretilmemiş.
 
-Gün 1 kapısı: hat uçtan uca dev'de çalışıyor.
+## Kullanıcı hakkında (anlatımı ayarlamak için)
 
-## Açık sorular
+- Kişi-ayrık bölmeyi ve maliyet tabanlı eşik seçimini sezgisel olarak biliyor.
+- Yeni olan: pozitif sınıfın *gerçek kullanıcı* olması (fraud alışkanlığının tersi), precision'ın sınıf
+  oranına bağlılığı, k / şablon / test ayrımı, dev-CV, kohort. Şablon ile test setini bir kez karıştırdı.
+- Somut tablo ve sayısal örnekle anlatım iyi çalışıyor. Kod yazarken her modülde terimi yeniden bağla.
 
-- Kullanıcı başlangıç sorularını henüz yanıtlamadı (kişi-ayrık bölme neden, oturum 5-8 neden,
-  accuracy neden yetersiz). Anlatımın derinliği cevaplara göre ayarlanacak.
-- Killourhy & Maxion protokolü ve yayınlanan sonuçlar CMU sayfasından doğrulandı
-  (`study/plans/day1.md`, "Bugün kaynağından doğrulananlar"). Aalto üzerinde embedding eğiten önceki
-  çalışmalar henüz doğrulanmadı.
+## Açık konular
+
+- **Veri seti taraması Gün 2'nin ilk işi** (kullanıcı kararı: önce Gün 1 bitsin). Alt-ajanla yapılacak,
+  sonuç `docs/dataset_survey.md`'ye; kullanılacak setleri kullanıcı seçer.
+- Aalto üzerinde embedding eğiten önceki çalışmalar henüz doğrulanmadı (literatür çıpası).
+- Sıfır sapma tabanı (k=10) B5'te dev verisine bakılarak seçilecek.
 
 ## Bilinen ortam gerçekleri
 
-- 4 çekirdek, 15 GB RAM, GPU yok. Kod cihazdan bağımsız yazılacak; GPU'ya geçiş ölçümle (plan).
-- Bu konteynerden erişilebilir: CMU CSV (4,7 MB,
-  `https://www.cs.cmu.edu/~keystroke/DSL-StrongPasswordData.csv`), Aalto zip (1,57 GB,
-  `https://userinterfaces.aalto.fi/136Mkeystrokes/data/Keystrokes.zip`), PyPI, PyTorch CPU wheel'leri.
-- Ruff markdown içindeki kod bloklarını da biçimlendiriyor; `study/` bu yüzden ruff dışında.
+- 4 çekirdek, 15 GB RAM, GPU yok. Kod cihazdan bağımsız; GPU'ya geçiş ölçümle.
+- Erişilebilir: CMU CSV `https://www.cs.cmu.edu/~keystroke/DSL-StrongPasswordData.csv` (4,7 MB),
+  Aalto zip `https://userinterfaces.aalto.fi/136Mkeystrokes/data/Keystrokes.zip` (1,57 GB), PyPI,
+  PyTorch CPU wheel'leri.
+- Ruff markdown içindeki kod bloklarını da biçimlendiriyor; `study/` ruff dışında.
+- Bu oturumda commit'lere araç atfı eklenmiyor (CLAUDE.md, kullanıcı kararı).
 
 ## Yeni oturumu başlatma cümlesi
 
