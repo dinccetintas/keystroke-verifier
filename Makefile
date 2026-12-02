@@ -1,8 +1,11 @@
 # Targets are added as the pipeline grows; every target listed here works.
-.PHONY: setup test lint submission
+.PHONY: setup data test lint submission
 
 setup:  ## create the locked environment
 	uv sync
+
+data:  ## download the CMU benchmark file and verify its published MD5
+	uv run python -m keystroke.data.download
 
 test:  ## run the test suite
 	uv run pytest -q
