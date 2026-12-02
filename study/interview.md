@@ -29,3 +29,21 @@ Her soru için: senin ilk cevabın, eksik kalan nokta, ve mülakatta verilecek t
 - **Düzeltme:** (1) Brief'te pozitif sınıf *gerçek kullanıcı*; fraud alışkanlığının tersi. (2) Precision
   ve PR-AUC sınıf oranına bağlı; test oranı yapay olduğundan production'a taşınmaz. TPR/FPR taşınır.
 - **Toparlanmış:** `wiki/01-dogrulama-metrikleri.md`, "Mülakatta nasıl anlatılır".
+
+### S4. Protokolü tek bir kullanıcı üzerinden anlat.
+
+- **İlk cevabın (2026-12-02):** Emin değilim.
+- **Toparlanmış:** "s004'ü değerlendirirken şablonu oturum 1-4'ten kuruyorum; k=10'da yalnızca oturum
+  1'in ilk 10 denemesinden. Test, s004'ün oturum 5-8'deki 200 denemesi (etiket 1) ve diğer 16 eval
+  kişisinin oturum 5-8'de her oturumdan ilk 10 denemesi, toplam 640 (etiket 0). Kişi başı 840 satır;
+  17 kişi ve iki enrolment boyutuyla 28.560. Dev kişileri skor dosyasında hiç yok; paylaşılan her şey
+  onlardan öğreniliyor."
+- **Tuzak:** k=10'da s004'ün geri kalan oturum 1-4 denemeleri hiç kullanılmaz.
+
+### S5. Normalizasyon kohortu olarak diğer 16 eval kişisini neden kullanamayız?
+
+- **İlk cevabın:** Emin değilim.
+- **Toparlanmış:** "Kohort, şablonun 'tipik bir yabancıya' verdiği skoru ölçmek için. Diğer eval
+  kişileri testteki sahtecilerin kendisi; onlarla normalize edersem ölçeği beni sınavda deneyecek
+  kişilere göre ayarlamış olurum. Brief de açıkça yasaklıyor. Kohort dev kişilerinden gelir; dev-CV'de
+  yalnızca eğitim yarısından." Ayrıntı: `wiki/03-skor-normalizasyonu.md`.
