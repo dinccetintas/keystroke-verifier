@@ -1,30 +1,33 @@
 # Durum
 
-_Son güncelleme: 2026-12-02, Gün 1 Bölüm A sonu._
+_Son güncelleme: 2026-12-02, Gün 1 Bölüm B ortası (B8 sonrası ara kayıt)._
 
 ## Neredeyiz
 
-**Gün 1, Bölüm A bitti** (protokol, wiki, Karar 001). **Sıradaki: Gün 1, Bölüm B — yürüyen iskelet**,
-yeni oturumda. Henüz veri indirilmedi, pipeline kodu yok. Dal: `day1-protocol-baseline`.
+**Gün 1, Bölüm B sürüyor.** B1-B8 bitti ve push edildi (dal `claude/optimistic-cray-ia0dih`; Bölüm A
+PR #1 ile `main`'de). **Sıradaki: B9** (`make dev-baseline`), sonra B10 (K&M kontrolü, P1-P5).
+Henüz hiçbir model sayısı üretilmedi; eval kişileri hiç yüklenmedi.
 
-## Biten
+## Biten (Bölüm B)
 
-- Onaylı genel plan `study/plan.md`; onaylı Gün 1 planı `study/plans/day1.md`.
-- İskelet: kilitli ortam (Python 3.13, uv), `evaluate.py` (brief'ten bayt bayt), scorer için 3 test.
-- Wiki: `00-sozluk`, `01-dogrulama-metrikleri`, `02-sizinti-ve-bolme`, `03-skor-normalizasyonu`.
-- Soru bankası `study/interview.md`: S1-S5.
-- **Karar 001 kabul edildi** (`docs/decisions/001-evaluation-protocol.md`): protokol yorumu; dev-CV =
-  tekrarlı 17/17 iki yarı × 5 tekrar, seed'li; pooled metrik yarı içinde hesaplanıp ortalanır; dış veri
-  yalnızca eğitim tarafında (kimlik, kohort, arka plan), sınav hep CMU; tahminler P1-P5, P1 bandı
-  [0,06; 0,13] sonradan genişletilmez. Birincil metrik Karar 002'ye ertelendi.
+- B1 `data/download.py` + `make data`: yayınlanan MD5 kapısı, SHA-256 `data/checksums.sha256`'da.
+- B2 `data/splits.py`: gerçek 51 ID'den çıkan eval listesi Karar 001'deki 17 ID ile aynı.
+- B3 `data/cmu.py`: şema doğrulaması (bozuk veride durur), varsayılan yalnızca dev;
+  `include_eval=True` yalnızca `configs/eval_freeze.yaml` varsa.
+- B4 `eval/protocol.py`: şablon / test satırları; yazan kişi sütunu `attempt_subject` (brief'le aynı ad).
+- B5 `verify/baseline.py` + wiki 04 + **Karar 003** (MAD tabanı 0,0002 s; dev'de hiç tetiklenmiyor).
+- B6 `eval/cv.py` + `configs/dev_cv_splits.json` (seed 2026, 5 × 17/17); okurken dev kapsamı denetlenir.
+- B7 `eval/scoring.py`: `score_group(table, group, fit)` → brief şeması + şablonlar.
+- B8 `eval/bootstrap.py`: kişi bloklu, yüzdelik %95, 1000 tekrar; tek dosya ~15 s, eşli ~30 s.
+- 63 test yeşil, lint temiz.
 
 ## Sıradaki adımlar (ayrıntı: `study/plans/day1.md`, "Bölüm B")
 
-1. B1-B3: CMU indirme (yayınlanan MD5 `470235f96568f28f9ea0da62234ec857`), bölme, yalnızca-dev yükleyici.
-2. B4-B8: protokol, scaled Manhattan, CV yarıları, skorlama, bootstrap — hepsi önce testle.
-3. B9-B10: `make dev-baseline`, Killourhy & Maxion kontrolü; P1-P5'i sına, Karar 001 "Evidence"a yaz.
-4. B11: gürültü tabanı ve A/A testi → Karar 002 (birincil metrik, "sonuçsuz" eşiği).
-5. B12-B13: rapor iskeleti, bağımsız denetçi, anlat-geri, kullanıcı onayıyla `main`'e birleştirme.
+1. B9: `scripts/dev_baseline.py` + `make dev-baseline`; her fold dosyası `evaluate.py`'den geçer;
+   `docs/experiments.md`'ye satır. (Açık: dev fold skorları commit'lenecek mi? Öneri: hayır,
+   `outputs/dev/` altında, yeniden üretilebilir.)
+2. B10: `scripts/km_check.py` → P1, P2; B9 ile P3-P5; sonuçlar Karar 001 "Evidence"a.
+3. B11: gürültü tabanı + A/A → Karar 002. B12 rapor iskeleti. B13 denetçi, anlat-geri, `main`.
 
 Gün 1 kapısı: hat uçtan uca dev'de çalışıyor; eval için hiçbir sayı üretilmemiş.
 
@@ -40,7 +43,6 @@ Gün 1 kapısı: hat uçtan uca dev'de çalışıyor; eval için hiçbir sayı �
 - **Veri seti taraması Gün 2'nin ilk işi** (kullanıcı kararı: önce Gün 1 bitsin). Alt-ajanla yapılacak,
   sonuç `docs/dataset_survey.md`'ye; kullanılacak setleri kullanıcı seçer.
 - Aalto üzerinde embedding eğiten önceki çalışmalar henüz doğrulanmadı (literatür çıpası).
-- Sıfır sapma tabanı (k=10) B5'te dev verisine bakılarak seçilecek.
 
 ## Bilinen ortam gerçekleri
 
