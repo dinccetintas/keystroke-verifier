@@ -1,4 +1,4 @@
-"""A/A test on development cross-validation: how large are differences that are pure chance?
+"""A/A test on development cross-validation: the size of differences that are pure chance.
 
 Both arms are the scaled Manhattan baseline with templates fitted on enrolment rows drawn
 with replacement under different seeds (``keystroke.eval.aa``), so their true difference is
@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from dev_baseline import LOG, commit_id  # noqa: E402
+
 from keystroke.data.cmu import load_cmu  # noqa: E402
 from keystroke.eval.aa import resampled_fit  # noqa: E402
 from keystroke.eval.bootstrap import METRICS, paired_difference_ci  # noqa: E402
@@ -76,7 +77,8 @@ def main() -> None:
     print(summary.round(4).to_string())
     commit = commit_id()
     lines = [
-        f"## A/A — baseline against itself, resampled templates ({date.today()}, commit `{commit}`)",
+        f"## A/A — baseline against itself, resampled templates "
+        f"({date.today()}, commit `{commit}`)",
         "",
         f"- Command: `uv run python scripts/aa_test.py`. {N_PAIRS} arm pairs x 10 folds, paired",
         "  subject-block bootstrap (1000 replicates). True difference is zero by construction.",
