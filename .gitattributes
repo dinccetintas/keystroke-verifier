@@ -1,0 +1,4 @@
+# study/ holds working notes (wiki, journal, interview prep). It lives in the
+# repository so it is backed up, but `git archive` leaves it out of the
+# submission package.
+study/ export-ignore
