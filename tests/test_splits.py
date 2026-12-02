@@ -1,4 +1,4 @@
-"""Tests for the fixed subject split: sort IDs as strings, number from 0, position % 3 == 2 is eval."""
+"""Tests for the fixed subject split: string order, numbered from 0, position % 3 == 2 is eval."""
 
 import csv
 
