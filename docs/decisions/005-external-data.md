@@ -82,3 +82,16 @@ What we gave up: the most target-like source (KeyRecs) does not enter the headli
   Positive pairs from Aalto come from different sentences.
 - **Window length** (about 11 keystrokes) is a Part 2 setting, not fixed here.
 - **Compute.** Pre-train once per arm, then fine-tune per fold.
+
+## Findings from the full parse (2026-12-03; the decision stands, the user is informed)
+
+- **CA-159 sessions are mostly one sitting, not separate days.** From `session_start` in the files: the median time
+  from a user's first to last session is 14 minutes, 627 of 632 gaps between sessions are under 1 hour, and 3 exceed
+  24 hours. The README says only "5 separate sessions". H8 therefore compares *different texts in one sitting*
+  (CA-159) with *different sentences in one sitting* (Aalto). Neither source has CMU's day-to-day drift. H8 is still
+  run as written, and its result is reported with this limit. Only CMU itself has cross-day positives.
+- **Aalto size: 20,000 of 162,056 eligible participants** (seeded; `data/aalto_user_ids.txt`). Measured cost:
+  1,000 users in 5.8 s; 20,000 in 57 s and 88 MB of parquet; all 162,056 would need about 8 minutes and 700 MB in
+  memory. 20,000 identities is already far beyond what a CPU model trains on in this project's time budget. Part 2
+  chooses the training count. It may use fewer, or re-run `scripts/parse_external.py --n-users` with more, without
+  a new download.

@@ -106,3 +106,7 @@ Two rules misbehaved on real data and were changed before any training. Tests pi
    than 50% "shifted", although, for example, a session with 3–9 CapsLock presses had 4 capitals in 435–493
    letters. Aalto sentences show CAPS_LOCK followed by lower-case letters. `shifted` now comes from a held
    Shift/AltGraph, or from the character's case where the source records characters (CA-159).
+
+**Correction (same day, from the full parse):** "Enter appears only in CMU" is almost, not exactly, true. Enter
+ends every CMU attempt (9.1% of keystrokes). It occurs 3 times in the 12.8M Aalto keystrokes and 20 times in
+CA-159. The source-cue risk is unchanged.
