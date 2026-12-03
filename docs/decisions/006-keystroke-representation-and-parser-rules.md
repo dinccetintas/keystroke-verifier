@@ -1,7 +1,7 @@
 # 006 — Common keystroke representation and parser rules
 
 - **Date:** 2026-12-03
-- **Status:** proposed, revised after two independent reviews (one blind, one adversarial)
+- **Status:** accepted (2026-12-03), after two independent reviews; amended the same day (see end)
 - **Phase:** data
 
 ## Question
@@ -92,3 +92,17 @@ Every rule increments a counter per source. The counts go into the data cards.
   of a source is revisited with a new decision.
 - Editing keys and Enter remain source cues. Part 2 builds batches from one source at a time and decides whether
   Enter is masked.
+
+## Amendment (2026-12-03, found by the first full parse; user informed)
+
+Two rules misbehaved on real data and were changed before any training. Tests pin both.
+
+1. **Command keys apply to the next key only.** A Control/Alt/Meta press whose release is never recorded
+   (focus left the page, e.g. the Windows key) made every later key a "shortcut". One CA-159 session lost
+   408 keys; 1,286 keys were removed in total. Now a command is consumed by the first key pressed after it.
+   Removals dropped to 25.
+2. **CapsLock no longer sets `shifted`; it is ignored like NumLock.** Its state at the start of a unit is
+   unknown, and the data show toggling does not predict capitals. 63 of 771 CA-159 sessions came out more
+   than 50% "shifted", although, for example, a session with 3–9 CapsLock presses had 4 capitals in 435–493
+   letters. Aalto sentences show CAPS_LOCK followed by lower-case letters. `shifted` now comes from a held
+   Shift/AltGraph, or from the character's case where the source records characters (CA-159).

@@ -22,7 +22,9 @@ FLIGHT_MAX = 5.0  # s; external p99.99 is 4.2-4.4 s, a longer gap is a pause, no
 
 SHIFT_KEYS = frozenset({"Shift", "AltGraph"})
 COMMAND_KEYS = frozenset({"Control", "Alt", "Meta"})
-IGNORED_KEYS = frozenset({"NumLock", "ScrollLock"})
+# CapsLock is ignored: its state at the start of a unit is unknown and, in the data, it
+# does not predict capitals (decision 006 amendment). Case comes from the character.
+IGNORED_KEYS = frozenset({"NumLock", "ScrollLock", "CapsLock"})
 NAMED_CONTENT_KEYS = frozenset({"Space", "Enter", "UNK"})
 
 # US layout: the shifted character and the physical key it comes from.
@@ -76,15 +78,13 @@ def canonical_key(raw: str) -> tuple[str, bool]:
 
 
 def key_class(key: str) -> str:
-    """Which rule applies to a canonical key: content, shift, capslock, command, ignore, edit.
+    """Which rule applies to a canonical key: content, shift, command, ignore or edit.
 
     Any named key that is not text, a modifier or ignored (Backspace, arrows, F-keys,
     media keys...) is "edit": it interrupts typing.
     """
     if key in SHIFT_KEYS:
         return "shift"
-    if key == "CapsLock":
-        return "capslock"
     if key in COMMAND_KEYS:
         return "command"
     if key in IGNORED_KEYS:
@@ -104,7 +104,6 @@ def _pair_events(events: list[Event], counts: Counter) -> list[list[Keystroke]]:
     suppressed: set[str] = set()  # keys pressed inside a shortcut; their release is expected
     shift_down: set[str] = set()
     command_down: set[str] = set()
-    caps_on = False
 
     def split() -> None:
         if segments[-1]:
@@ -118,14 +117,12 @@ def _pair_events(events: list[Event], counts: Counter) -> list[list[Keystroke]]:
         key, char_shifted = canonical_key(event.key)
         cls = key_class(key)
         is_down = event.kind == "down"
-        if cls in ("shift", "capslock", "command", "ignore"):
+        if cls in ("shift", "command", "ignore"):
             counts["modifier_events"] += 1
             if cls == "shift":
                 (shift_down.add if is_down else shift_down.discard)(key)
             elif cls == "command":
                 (command_down.add if is_down else command_down.discard)(key)
-            elif cls == "capslock" and is_down:
-                caps_on = not caps_on
             continue
         if cls == "edit":
             if is_down:
@@ -141,11 +138,14 @@ def _pair_events(events: list[Event], counts: Counter) -> list[list[Keystroke]]:
                 counts["auto_repeat"] += 1
                 continue
             if command_down:
+                # A command applies to the next key only: a command key whose release is
+                # never seen (focus left the page) must not swallow the rest of the unit.
                 counts["shortcut_removed"] += 1
                 suppressed.add(key)
+                command_down.clear()
                 split()
                 continue
-            stroke = Keystroke(key, bool(shift_down) or caps_on or char_shifted, event.t)
+            stroke = Keystroke(key, bool(shift_down) or char_shifted, event.t)
             held[key] = stroke
             segments[-1].append(stroke)
         elif key in held:

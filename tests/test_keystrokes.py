@@ -94,12 +94,14 @@ def test_shift_is_removed_and_marks_the_key_without_splitting():
     assert counts["modifier_events"] == 2
 
 
-def test_capslock_toggles_shifted():
+def test_capslock_is_removed_and_does_not_set_shifted():
+    # Its state at the start of a unit is unknown, and the data show it is not tracked
+    # reliably (sessions with several CapsLock presses and 1% capitals). Case still counts.
     events = [down("CapsLock", 0.0), up("CapsLock", 0.05)]
-    events += [down("A", 0.1), up("A", 0.2), down("CapsLock", 0.3), up("CapsLock", 0.35)]
-    events += [down("b", 0.4), up("b", 0.5)]
-    segs, _ = run(events)
-    assert [(k, s) for k, s, *_ in segs[0]] == [("a", True), ("b", False)]
+    events += [down("a", 0.1), up("a", 0.2), down("B", 0.3), up("b", 0.4)]
+    segs, counts = run(events)
+    assert [(k, s) for k, s, *_ in segs[0]] == [("a", False), ("b", True)]
+    assert counts["modifier_events"] == 2
 
 
 def test_shortcut_key_is_removed_and_splits():
@@ -235,7 +237,7 @@ def test_canonical_key(raw, key, shifted_char):
         ("UNK", "content"),
         ("Shift", "shift"),
         ("AltGraph", "shift"),
-        ("CapsLock", "capslock"),
+        ("CapsLock", "ignore"),
         ("Control", "command"),
         ("Meta", "command"),
         ("NumLock", "ignore"),
@@ -247,3 +249,12 @@ def test_canonical_key(raw, key, shifted_char):
 )
 def test_key_class(key, cls):
     assert key_class(key) == cls
+
+
+def test_stuck_command_key_affects_only_the_next_key():
+    # Meta goes down and its release is never seen (focus left the page): one shortcut only.
+    events = [down("Meta", 0.0), down("r", 0.1), up("r", 0.2)]
+    events += [down("a", 0.5), up("a", 0.6), down("b", 0.7), up("b", 0.8)]
+    segs, counts = run(events)
+    assert_segments(segs, [[("a", False, 0.1, NAN), ("b", False, 0.1, 0.1)]])
+    assert counts["shortcut_removed"] == 1
