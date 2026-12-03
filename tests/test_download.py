@@ -14,7 +14,9 @@ from keystroke.data.download import (
     DATA_ROOT,
     SOURCES,
     ChecksumError,
+    Source,
     download_verified,
+    verify_source,
 )
 
 PAYLOAD = b"subject,sessionIndex,rep\ns002,1,1\n"
@@ -136,3 +138,14 @@ def test_cmu_entry_keeps_the_published_md5():
     assert SOURCES["cmu"].algorithm == "md5"
     assert SOURCES["cmu"].digest == "470235f96568f28f9ea0da62234ec857"
     assert SOURCES["cmu"].target == CMU_PATH
+
+
+def test_verify_source_rejects_a_changed_archive(tmp_path):
+    target = tmp_path / "a.zip"
+    target.write_bytes(PAYLOAD)
+    good = hashlib.sha256(PAYLOAD).hexdigest()
+    source = Source("https://example.org/a.zip", target, "sha256", good, "pinned")
+    assert verify_source(source) == target
+    target.write_bytes(PAYLOAD + b"x")
+    with pytest.raises(ChecksumError):
+        verify_source(source)

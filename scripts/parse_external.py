@@ -10,7 +10,11 @@ Writes, per source (decisions 005 and 006):
 Usage::
 
     uv run python scripts/parse_external.py ca159
-    uv run python scripts/parse_external.py aalto --n-users 1000   # cost measurement
+    uv run python scripts/parse_external.py aalto --n-users 20000
+
+The archives are checked against their registered digests first. A selection different
+from the committed ID list (e.g. ``--n-users 1000`` for a cost measurement) is refused
+unless ``--overwrite-ids`` is given.
 """
 
 import argparse
@@ -23,7 +27,7 @@ from multiprocessing import Pool
 import pandas as pd
 
 from keystroke.data import aalto, ca159
-from keystroke.data.download import DATA_ROOT, SOURCES
+from keystroke.data.download import DATA_ROOT, SOURCES, verify_source
 from keystroke.data.external_split import select_and_split, write_split
 
 PROCESSED = DATA_ROOT / "processed"
@@ -37,9 +41,11 @@ def _parse_aalto_chunk(pids: list[str]) -> tuple[pd.DataFrame, Counter]:
     return pd.concat(frames, ignore_index=True), counts
 
 
-def parse_aalto(n_users: int | None, seed: int, workers: int) -> tuple[pd.DataFrame, Counter]:
+def parse_aalto(
+    n_users: int | None, seed: int, workers: int, overwrite_ids: bool
+) -> tuple[pd.DataFrame, Counter]:
     """Select ``n_users`` eligible participants (seeded), parse them in parallel."""
-    with zipfile.ZipFile(SOURCES["aalto"].target) as zf:
+    with zipfile.ZipFile(verify_source(SOURCES["aalto"])) as zf:
         metadata = aalto.read_metadata(zf)
         present = {name.split("/")[-1].split("_")[0] for name in zf.namelist()
                    if name.endswith("_keystrokes.txt")}  # fmt: skip
@@ -50,6 +56,7 @@ def parse_aalto(n_users: int | None, seed: int, workers: int) -> tuple[pd.DataFr
         split,
         header=(f"# Aalto 136M: {len(split)} of {len(eligible)} eligible participants "
                 f"(full/laptop, qwerty, file present), seed {seed}, val fraction {VAL_FRACTION}"),
+        overwrite=overwrite_ids,
     )  # fmt: skip
     pids = sorted(split)
     chunks = [pids[i : i + 200] for i in range(0, len(pids), 200)]
@@ -64,10 +71,10 @@ def parse_aalto(n_users: int | None, seed: int, workers: int) -> tuple[pd.DataFr
     return frame, counts
 
 
-def parse_ca159(seed: int) -> tuple[pd.DataFrame, Counter]:
+def parse_ca159(seed: int, overwrite_ids: bool) -> tuple[pd.DataFrame, Counter]:
     """Parse every desktop session and split users (seeded)."""
     counts = Counter()
-    with zipfile.ZipFile(SOURCES["ca159"].target) as zf:
+    with zipfile.ZipFile(verify_source(SOURCES["ca159"])) as zf:
         frame = ca159.read_sessions(zf, counts)
     users = sorted(frame["subject"].str.removeprefix("ca159-").unique())
     split = select_and_split(users, None, VAL_FRACTION, seed)
@@ -76,6 +83,7 @@ def parse_ca159(seed: int) -> tuple[pd.DataFrame, Counter]:
         split,
         header=f"# CA-159: {len(split)} users with desktop sessions, seed {seed}, "
         f"val fraction {VAL_FRACTION}",
+        overwrite=overwrite_ids,
     )
     frame["split"] = frame["subject"].str.removeprefix("ca159-").map(split)
     return frame, counts
@@ -108,13 +116,16 @@ def main() -> None:
     parser.add_argument("--n-users", type=int, default=None, help="Aalto only; default all")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument(
+        "--overwrite-ids", action="store_true", help="replace the committed ID list"
+    )
     args = parser.parse_args()
 
     start = time.perf_counter()
     if args.source == "aalto":
-        frame, counts = parse_aalto(args.n_users, args.seed, args.workers)
+        frame, counts = parse_aalto(args.n_users, args.seed, args.workers, args.overwrite_ids)
     else:
-        frame, counts = parse_ca159(args.seed)
+        frame, counts = parse_ca159(args.seed, args.overwrite_ids)
     seconds = time.perf_counter() - start
 
     PROCESSED.mkdir(parents=True, exist_ok=True)

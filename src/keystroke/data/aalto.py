@@ -71,9 +71,18 @@ def decode(raw: bytes) -> str:
         return raw.decode("latin-1")
 
 
+def split_lines(text: str) -> list[str]:
+    """Split on newline only.
+
+    ``str.splitlines`` also breaks on U+0085 and other control characters, which occur
+    inside sentences after the Latin-1 fallback.
+    """
+    return [line.removesuffix("\r") for line in text.split("\n")]
+
+
 def read_metadata(zf: zipfile.ZipFile) -> pd.DataFrame:
     """Participant metadata as strings (the header differs from the readme, see survey)."""
-    lines = decode(zf.read(METADATA)).splitlines()
+    lines = split_lines(decode(zf.read(METADATA)))
     columns = lines[0].split("\t")
     rows = [fields for fields in (line.split("\t") for line in lines[1:])
             if len(fields) == len(columns)]  # fmt: skip
@@ -91,15 +100,17 @@ def section_events(text: str, counts: Counter) -> dict[str, list[Event]]:
 
     A 10-field line is a row whose LETTER was a TAB; any other field count is unreadable.
     """
-    raw: dict[str, list[tuple[int, str, str]]] = defaultdict(list)
+    raw: dict[str, list[tuple[int, str, str, int | None]]] = defaultdict(list)
     seen: set[tuple] = set()
     last_press: dict[str, int] = {}
-    for line in text.splitlines()[1:]:
+    for row, line in enumerate(split_lines(text)[1:]):
         if not line:
             continue
         fields = line.split("\t")
         if len(fields) not in (9, 10):
             counts["unreadable_row"] += 1
+            if len(fields) > 1 and fields[1] in last_press:  # the section is still readable
+                raw[fields[1]].append((last_press[fields[1]], "break", "", None))
             continue
         section = fields[1]
         try:
@@ -107,7 +118,7 @@ def section_events(text: str, counts: Counter) -> dict[str, list[Event]]:
         except ValueError:
             counts["unreadable_row"] += 1
             if section in last_press:
-                raw[section].append((last_press[section], "break", ""))
+                raw[section].append((last_press[section], "break", "", None))
             continue
         identity = (section, fields[4], press, release, keycode)
         if identity in seen:
@@ -116,18 +127,20 @@ def section_events(text: str, counts: Counter) -> dict[str, list[Event]]:
         seen.add(identity)
         if release <= press:
             counts["unreadable_row"] += 1
-            raw[section].append((press, "break", ""))
+            raw[section].append((press, "break", "", None))
             continue
         key = keycode_to_key(keycode)
         counts["label_unknown"] += key == "UNK"
-        raw[section] += [(press, "down", key), (release, "up", key)]
+        # One row is one keystroke: the pair id keeps its press and release together.
+        raw[section] += [(press, "down", key, row), (release, "up", key, row)]
         last_press[section] = press
 
     events = {}
     for section, items in raw.items():
-        start = min(t for t, kind, _ in items if kind == "down") if any(
-            kind == "down" for _, kind, _ in items) else 0  # fmt: skip
-        events[section] = [Event((t - start) / 1000, kind, key) for t, kind, key in items]
+        downs = [t for t, kind, *_ in items if kind == "down"]
+        start = min(downs) if downs else 0
+        events[section] = [Event((t - start) / 1000, kind, key, pair)
+                           for t, kind, key, pair in items]  # fmt: skip
     return events
 
 

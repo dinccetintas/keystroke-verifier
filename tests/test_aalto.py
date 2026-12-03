@@ -22,6 +22,7 @@ from keystroke.data.aalto import (
     section_events,
 )
 from keystroke.data.cmu_keystrokes import KEYSTROKE_COLUMNS
+from keystroke.data.keystrokes import parse_events
 
 
 def line(section, ks_id, press, release, letter, keycode, pid="7"):
@@ -76,9 +77,34 @@ def test_unreadable_rows_become_breaks_and_are_counted():
     ]
     counts = Counter()
     events = section_events("\n".join([HEADER, *rows]), counts)["1"]
-    assert [e.kind for e in events].count("break") == 3  # float time, hold 0, reversed
+    assert [e.kind for e in events].count("break") == 4  # float, hold 0, reversed, short
     assert counts["unreadable_row"] == 4 and counts["duplicate_row"] == 1
     assert [e.key for e in events if e.kind == "down"] == ["a", "e"]
+
+
+def test_wrong_field_count_mid_sentence_splits():
+    rows = [line(1, 1, 1000, 1080, "a", 65), "7\t1\tthe\tsentence\t2\t1100\t1180\tb",
+            line(1, 3, 1200, 1280, "c", 67)]  # fmt: skip
+    counts = Counter()
+    segments = parse_events(section_events("\n".join([HEADER, *rows]), counts)["1"], Counter())
+    assert [[k.key for k in seg] for seg in segments] == [["a"], ["c"]]
+    assert math.isnan(segments[1][0].flight) and counts["unreadable_row"] == 1
+
+
+def test_control_characters_in_the_sentence_do_not_split_rows():
+    # A cp1252 ellipsis decoded as Latin-1 is U+0085, which str.splitlines() treats as a
+    # line break; the row must survive.
+    bad = "\t".join(["7", "1", "a\x85b", "a\x85b", "1", "1000", "1080", "a", "65"])
+    events = section_events("\n".join([HEADER, bad, line(1, 2, 1100, 1180, "b", 66)]), Counter())
+    assert [e.key for e in events["1"] if e.kind == "down"] == ["a", "b"]
+
+
+def test_overlapping_rows_of_one_key_stay_two_keystrokes():
+    rows = [line(1, 1, 1000, 2300, "l", 76), line(1, 2, 1100, 1180, "l", 76)]
+    counts = Counter()
+    segments = parse_events(section_events("\n".join([HEADER, *rows]), Counter())["1"], counts)
+    assert [k.key for k in segments[0]] == ["l", "l"]
+    assert counts["auto_repeat"] == 0 and counts["unpaired_release"] == 0
 
 
 def test_tab_as_letter_still_parses():

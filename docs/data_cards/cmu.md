@@ -46,6 +46,6 @@ source alike.
 
 - **Fixed text, many repetitions, many days.** Each person types the same 11 keys 400 times across 8 days. No
   external source has this.
-- **Enter ends every attempt** (9.1% of keystrokes). It is almost absent from the external sources (Aalto: 3
-  keystrokes; CA-159: 20), so it is a source cue that Part 2 must handle.
+- **Enter ends every attempt** (9.1% of keystrokes). It is almost absent from the external sources (Aalto: 14
+  keystrokes; CA-159: 1), so it is a source cue that Part 2 must handle.
 - **Clock.** 0.1 ms values from a ±200 µs clock; browser sources record whole milliseconds.

@@ -144,3 +144,15 @@ Her soru için: senin ilk cevabın, eksik kalan nokta, ve mülakatta verilecek t
 - **Tuzak:** "CA-159'u çok oturumlu olduğu için seçtin, yanlış mıydı?" Seçimin tek gerekçesi bu değildi: ikinci
   ham biçim ve 155 kimlik de vardı. Ama H8'in iddiası zayıfladı: artık 'farklı günler' değil 'aynı oturuşta
   farklı metinler'i sınıyor. Bunu sonuçla birlikte raporlarım.
+
+### S16. Bağımsız inceleme ne buldu, sen neden kaçırdın?
+
+- **Toparlanmış:** "En önemlisi şuydu: Aalto'da her satır zaten bir tuş vuruşu, ama ben basma ve bırakmayı ayırıp
+  tuşa göre yeniden eşliyordum. Aynı tuş iki satırda zamanda örtüşünce bir satırın basmasıyla öbürünün
+  bırakması eşleşiyordu; uydurma bir hold çıkıyordu. Sayaçlarda imzası vardı: auto-repeat ve eşsiz bırakma ikisi
+  de tam 1.102. Ben bunu açıklayıp geçmiştim, gözden geçiren hata olarak gördü. Bu yüzden inceleyene sonucumu
+  değil yalnızca kodu veriyorum. Dokuz bulgunun her birini önce sentetik girdiyle yeniden ürettim, testle
+  sabitledim, sonra düzelttim ve karara ek olarak yazdım."
+- **Tuzak:** "Silinen tuş oranı %9'a çıktı, bu kadar veriyi atmak doğru mu?" Silinen tuşlar son metinde yok. CMU'da
+  silinmiş tuş hiç yok, çünkü hatalı denemeler yeniden yazdırılmış. Bunu dosyanın kendi `typed_text`'iyle
+  sınadım.

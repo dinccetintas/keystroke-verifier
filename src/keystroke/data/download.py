@@ -154,6 +154,23 @@ def download_verified(
     return target
 
 
+def verify_source(source: Source) -> Path:
+    """Check that a downloaded file still has its registered digest before it is used.
+
+    Returns its path.
+
+    Raises:
+        ChecksumError: the file changed since it was downloaded.
+
+    """
+    actual = file_digest(source.target, source.algorithm)
+    if actual != source.digest:
+        raise ChecksumError(
+            f"{source.target} has {source.algorithm.upper()} {actual}, expected {source.digest}."
+        )
+    return source.target
+
+
 def main(argv: list[str] | None = None) -> None:
     """Download the named sources into ``data/raw/`` and record their SHA-256."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])

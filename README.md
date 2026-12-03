@@ -70,9 +70,9 @@ the same 31 features (tested).
 | Case | What the parser does |
 | --- | --- |
 | Overlapping keys | Kept: flight is negative. Keystrokes are ordered by press time (stable sort), and presses and releases are paired per physical key, first in, first out. |
-| Modifiers | Shift and AltGraph are removed and set `shifted` on the keys pressed while they are down, as CMU folds Shift into `R`. CapsLock and NumLock are ignored. Control, Alt or Meta followed by a key is a shortcut: that key is removed and the segment split. A command key affects only the next key, so a lost key-up cannot swallow a session. |
-| Missing events | A release with no press is dropped. A press with no release keeps its key; its hold and the next flight become NaN. |
-| Auto-repeat and implausible timings | A press of a key already down is ignored, so the hold runs to the real release. A hold over 0.5 s becomes NaN. A flight over 5 s (a pause) splits the segment. Editing and navigation keys split the segment, and the typo before a Backspace is removed. |
+| Modifiers | Shift and AltGraph are removed and set `shifted` on the keys pressed while they are down, as CMU folds Shift into `R`. CapsLock and NumLock are ignored. Control, Alt or Meta followed by a key is a shortcut: that key is removed and the segment split. If the command key's release is lost, it affects only the next key, so a lost key-up cannot swallow a session. |
+| Missing events | A release with no press is dropped. A press with no release keeps its key; its hold and the next flight become NaN. Sources that already pair press and release in one row (Aalto) are never paired again. |
+| Auto-repeat and implausible timings | A press of a key already down is ignored, so the hold runs to the real release. A hold over 0.5 s becomes NaN, and so does the next flight. A flight over 5 s (a pause) splits the segment. Editing and navigation keys split the segment. Each Backspace removes the keystroke it deleted (Ctrl+Backspace removes the word). |
 | Missing or wrong key labels | Aalto keys come from the JavaScript keycode, not the often wrong or empty LETTER column. Unknown codes and `Unidentified` keys become `UNK`, with their timing kept. Unreadable rows are removed and split the segment. |
 
 Every rule increments a counter; the counts per source are in the data cards. CMU rows are never filtered.

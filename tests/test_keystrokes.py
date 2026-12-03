@@ -207,6 +207,28 @@ def test_break_event_splits():
     events = [down("a", 0.0), up("a", 0.1), Event(0.2, "break", ""), down("b", 0.3), up("b", 0.4)]
     segs, counts = run(events)
     assert len(segs) == 2 and counts["break_split"] == 1
+    assert math.isnan(segs[1][0][3])  # no flight across the break
+
+
+def test_backspace_after_a_split_removes_the_last_kept_key():
+    # "ab", Backspace, Backspace, "c": both letters were deleted, though "a" sits in a
+    # segment that the first Backspace already closed.
+    events = [down("a", 0.0), up("a", 0.1), down("b", 0.2), up("b", 0.3)]
+    events += [down("Backspace", 0.5), up("Backspace", 0.6)]
+    events += [down("Backspace", 0.8), up("Backspace", 0.9), down("c", 1.0), up("c", 1.1)]
+    segs, counts = run(events)
+    assert_segments(segs, [[("c", False, 0.1, NAN)]])
+    assert counts["typo_removed"] == 2
+
+
+def test_command_backspace_removes_the_last_word():
+    # "xy zw", then Ctrl+Backspace deletes the word "zw", not only "w".
+    events = [e for i, k in enumerate("xy zw") for e in (down(k, 0.2 * i), up(k, 0.2 * i + 0.1))]
+    events += [down("Control", 1.0), down("Backspace", 1.1), up("Backspace", 1.2)]
+    events += [up("Control", 1.3), down("a", 1.5), up("a", 1.6)]
+    segs, counts = run(events)
+    assert [[k for k, *_ in seg] for seg in segs] == [["x", "y", "Space"], ["a"]]
+    assert counts["typo_removed"] == 2 and counts["shortcut_removed"] == 0
 
 
 # --- key vocabulary ----------------------------------------------------------------------
@@ -258,3 +280,51 @@ def test_stuck_command_key_affects_only_the_next_key():
     segs, counts = run(events)
     assert_segments(segs, [[("a", False, 0.1, NAN), ("b", False, 0.1, 0.1)]])
     assert counts["shortcut_removed"] == 1
+
+
+def test_command_held_across_two_keys_removes_both():
+    # Ctrl+C then Ctrl+V without letting Ctrl go: neither letter is text.
+    events = [down("x", 0.0), up("x", 0.1), down("Control", 0.2)]
+    events += [down("c", 0.3), up("c", 0.35), down("v", 0.5), up("v", 0.55), up("Control", 0.6)]
+    events += [down("b", 0.8), up("b", 0.9)]
+    segs, counts = run(events)
+    assert_segments(segs, [[("x", False, 0.1, NAN)], [("b", False, 0.1, NAN)]])
+    assert counts["shortcut_removed"] == 2
+
+
+def test_auto_repeated_command_key_lasts_until_its_release():
+    events = [down("Control", 0.0)] + [down("Control", 0.55 + 0.03 * i) for i in range(3)]
+    events += [down("v", 0.7), up("v", 0.75), up("Control", 0.8), down("b", 1.0), up("b", 1.1)]
+    segs, counts = run(events)
+    assert_segments(segs, [[("b", False, 0.1, NAN)]])
+    assert counts["shortcut_removed"] == 1
+
+
+def test_command_release_lost_before_a_later_press_is_one_shot():
+    # Meta's first release is lost; much later Meta is pressed and released again.
+    # The later release must not turn all the typing in between into shortcuts.
+    events = [down("Meta", 0.0), down("r", 0.1), up("r", 0.2)]
+    events += [down("a", 0.5), up("a", 0.6), down("b", 0.7), up("b", 0.8)]
+    events += [down("Meta", 3.0), up("Meta", 3.1), down("c", 3.3), up("c", 3.4)]
+    segs, counts = run(events)
+    assert [[k for k, *_ in seg] for seg in segs] == [["a", "b", "c"]]
+    assert counts["shortcut_removed"] == 1
+
+
+def test_stuck_command_key_is_used_up_by_an_edit_key():
+    events = [down("Control", 0.0), down("ArrowLeft", 0.1), up("ArrowLeft", 0.2)]
+    events += [down("a", 0.5), up("a", 0.6)]
+    segs, counts = run(events)
+    assert_segments(segs, [[("a", False, 0.1, NAN)]])
+    assert counts["shortcut_removed"] == 0
+
+
+def test_rows_with_pair_ids_are_not_paired_again():
+    # Aalto rows are already keystrokes. Row 1 of "l" has a late release (2.5 s) that
+    # overlaps row 2 of "l": both stay, row 1's implausible hold is masked.
+    rows = [("h", 1.0, 1.1, 0), ("l", 1.2, 2.5, 1), ("l", 1.3, 1.38, 2), ("o", 1.5, 1.6, 3)]
+    events = [e for k, p, r, i in rows for e in (Event(p, "down", k, i), Event(r, "up", k, i))]
+    segs, counts = run(events)
+    assert_segments(segs, [[("h", False, 0.1, NAN), ("l", False, NAN, 0.1),
+                            ("l", False, 0.08, NAN), ("o", False, 0.1, 0.12)]])  # fmt: skip
+    assert counts["auto_repeat"] == 0 and counts["unpaired_release"] == 0

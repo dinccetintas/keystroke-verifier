@@ -25,7 +25,7 @@ Reproduce: `make data-external` then `make parse-external`. Numbers come from `s
 | KEYBOARD_TYPE `full` or `laptop` | drops small 1,886, on-screen 1,699 | Physical keyboards only, like CMU |
 | LAYOUT `qwerty` | drops qwertz 1,979, azerty 1,082, dvorak 209, others | Same key positions as CMU |
 | Keystroke file present | 162,056 eligible | |
-| Seeded sample of 20,000 | 20,000 | Parsing 20,000 takes 57 s and 88 MB; all 162,056 would take about 8 min and 700 MB for identities a CPU model cannot use yet. Part 2 picks the training count; it can only shrink this list or re-run the script with a larger `--n-users` |
+| Seeded sample of 20,000 | 20,000 | Parsing 20,000 takes about a minute and 88 MB; all 162,056 would take about 8 min and 700 MB for identities a CPU model cannot use yet. Part 2 picks the training count; it can only shrink this list or re-run the script with a larger `--n-users` |
 
 **Keystrokes** (parser counters, decision 006):
 
@@ -33,13 +33,14 @@ Reproduce: `make data-external` then `make parse-external`. Numbers come from `s
 | --- | --- | --- |
 | Shift / AltGraph / CapsLock / NumLock events removed, `shifted` set | 1,133,006 events | Modifiers are not keystrokes in CMU |
 | Editing and navigation keys removed, segment split | 809,640 | CMU attempts contain no edits |
-| Typo before a Backspace removed | 421,760 | 3.2% of content keys. By design: CMU errors were retyped, not corrected |
-| Implausible hold (> 0.5 s) masked to NaN | 5,594 | 0.044% of holds. Mostly lost key-ups |
-| Pause (flight > 5 s) split | 3,612 | |
-| Unreadable row (non-integer time, release ≤ press) → split | 2,615 | |
-| Unknown KEYCODE → `UNK` | 313 rows | 226 `UNK` keystrokes remain (0.0018%) |
-| Same key in two time-overlapping rows: the later row is dropped | 1,102 | One physical key cannot go down twice without coming up, so one release time is wrong. The parser counts the second press as auto-repeat and its release as unpaired, hence two equal counters |
-| Shortcut key (Ctrl/Alt/Meta + key) removed | 149 | |
+| Keystroke deleted by a Backspace removed (one per Backspace; a word for Ctrl/Alt+Backspace) | 789,008 | 6.0% of content keys. By design: CMU errors were retyped, not corrected, so CMU has no deleted keystrokes |
+| Implausible hold (> 0.5 s) masked to NaN; the next flight is NaN too | 7,525 | 0.06% of holds. Mostly lost or late key-ups, so the release time and the flight from it are wrong |
+| Pause (flight > 5 s) split | 3,500 | |
+| Unreadable row (wrong field count, non-integer time, release ≤ press) → removed, split | 2,581 | Files are split on newline only; other control characters occur inside sentences |
+| Unknown KEYCODE → `UNK` | 315 rows | 168 `UNK` keystrokes remain (0.0013%) |
+| Shortcut key (Ctrl/Alt/Meta + key) removed | 275 | |
+
+Each row is already one keystroke, so its press and release are never paired again by key: two rows of the same key that overlap in time (a late key-up) stay two keystrokes, and the long one is masked. No auto-repeat or unpaired event occurs in Aalto.
 
 Key identity comes from KEYCODE, not LETTER. KEYCODE agrees with LETTER on 99.08% of 262k checked rows; the remaining
 mismatches are token spellings, except keycode 192, which is `'` on UK layouts (34 rows).
@@ -48,23 +49,23 @@ mismatches are token spellings, except keycode 192, which is `'` on UK layouts (
 
 | | Aalto | CMU dev |
 | --- | --- | --- |
-| Keystrokes | 12,815,490 (640 per user) | 149,600 |
-| Segments; median length | 696,702; 15 | 13,600; 11 |
-| Keystrokes in segments of ≥ 11 | 89.7% | 100% |
+| Keystrokes | 12,449,235 (622 per user) | 149,600 |
+| Segments; median length | 671,291; 15 | 13,600; 11 |
+| Keystrokes in segments of ≥ 11 | 89.9% | 100% |
 | Distinct keys | 50 | 11 |
-| Hold, median / p99 | 104 / 219 ms | 86.1 / 178.4 ms |
+| Hold, median / p99 | 104 / 218 ms | 86.1 / 178.4 ms |
 | Flight, median / p99 | 60 / 1,088 ms | 102.8 / 968.6 ms |
-| Negative flight | **22.5%** | 11.1% |
+| Negative flight | **22.6%** | 11.1% |
 | `shifted` | 3.6% | 9.1% |
-| Hold NaN | 0.044% | 0 |
+| Hold NaN | 0.06% | 0 |
 
 ## How it differs from CMU
 
-- Many people, little per person: 20,000 people × 640 keystrokes, one sitting, varied sentences. CMU: 51 × 4,400,
+- Many people, little per person: 20,000 people × 622 keystrokes, one sitting, varied sentences. CMU: 51 × 4,400,
   one password over 8 days. Positive pairs from Aalto are same-day, so Aalto teaches "who is typing" but not "the same
   person on another day".
 - Faster and more overlapped typing (half the median flight, twice the overlap). Prediction P7 (more overlap than
   CMU) holds here.
 - Browser clock in whole milliseconds, and an 8 ms grid for 3.3% of users. A model could tell sources, and even these
   users, apart by the grid; Part 2 must test that it does not.
-- Enter is almost absent (3 keystrokes), while it ends every CMU attempt.
+- Enter is almost absent (14 keystrokes), while it ends every CMU attempt.

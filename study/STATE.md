@@ -14,15 +14,18 @@ dalında. Eval kişileri hiç yüklenmedi.
   KeyRecs Part 1 verisi değil; kullanılırsa Part 2'de ayrı kol olur, yalnızca eğitimde. Etiketleri de
   karışık: `DU` sütunu aslında UD. Ek bulgular: CA-159 oturumları çoğunlukla dakikalar arayla
   (H8 sınırlı). Aalto'da 20.000 kişi sınırı ve gerekçesi.
-- **Karar 006 (+ ek):** temsil `(key, shifted, hold, flight=UD, t_press)`, NaN maskesi, segmentler yalnızca
-  kesintide bölünür. Eşikler: hold > 0,5 s NaN, flight > 5 s bölme. Ek: komut tuşu yalnızca sonraki tuşu
-  etkiler; CapsLock yok sayılır. Düzeltme: Enter dış kaynaklarda neredeyse yok.
-- Kod: `download.py` (3 kaynak, MD5/SHA-256 kapısı), `keystrokes.py`, `cmu_keystrokes.py`, `aalto.py`,
-  `ca159.py`, `external_split.py`; `scripts/parse_external.py`, `scripts/data_card_stats.py`.
-- Komutlar: `make data`, `make data-external`, `make parse-external` (yaklaşık 1 dk).
-- Data card'lar `docs/data_cards/{cmu,aalto,ca159}.md`. Her sayı `data/processed/data_card_stats.json`'dan.
-- Tahminler: P6 tuttu (gidiş-dönüş). P7 yalnızca Aalto'da tuttu (negatif flight %22,5; CA-159 %11,5;
+- **Karar 006 (+ iki ek):** temsil `(key, shifted, hold, flight=UD, t_press)`, NaN maskesi, segmentler yalnızca
+  kesintide bölünür. Eşikler: hold > 0,5 s NaN (sonraki flight da NaN), flight > 5 s bölme.
+  - Ek 1: CapsLock yok sayılır.
+  - Ek 2 (C11 incelemesi):
+    - Aalto satırları yeniden eşlenmez.
+    - Komut tuşu kendi bırakılışına kadar etkili; bırakılış yoksa yalnızca sonraki tuşu etkiler.
+    - Her Backspace bir tuş siler; silinen oran Aalto'da %6, CA-159'da %9.
+- Kod `src/keystroke/data/` ve `scripts/` altında; `make data data-external parse-external` (~1 dk parse).
+  Data card'lar `docs/data_cards/`; her sayı `data/processed/data_card_stats.json`'dan.
+- Tahminler: P6 tuttu (gidiş-dönüş). P7 yalnızca Aalto'da tuttu (negatif flight %22,6; CA-159 %11,4;
   CMU %11,1). P8 tuttu (eşsiz olaylar < %0,01).
+- C11 kapısı: bağımsız kod incelemesi 9 bulgu getirdi, hepsi test edilip işlendi (journal). 186 test, lint temiz.
 - Plandan sapma: C10'un çıktısı `configs/<set>_split.json` değil, `data/<set>_user_ids.txt` oldu
   (ID + train/val, seed 0, val %20).
 
@@ -41,7 +44,7 @@ dalında. Eval kişileri hiç yüklenmedi.
 
 ## Açık, kullanıcı kararı bekleyen
 
-- **Anlat-geri:** Gün 1 parça 2-5 (S6-S10) ve Faz 1 (S11-S15, `study/interview.md`). Kullanıcı söyleyince.
+- **Anlat-geri:** Gün 1 parça 2-5 (S6-S10) ve Faz 1 (S11-S16, `study/interview.md`). Kullanıcı söyleyince.
 - **`main`'e alma:** STATE eskiden "Gün 1 main'e alındı" diyordu. Ama `origin/main` 0c3a10d'de; Bölüm B
   birleştirmesi (dc88e81) yalnızca bu dalda. Faz 0 ve Faz 1, kullanıcı onayıyla birlikte `main`'e alınır.
 - **pyarrow** bağımlılığı plansız eklendi (parquet için). İstenirse CSV'ye dönülebilir.
@@ -49,9 +52,7 @@ dalında. Eval kişileri hiç yüklenmedi.
 
 ## İleriye dönük takipler
 
-- P3'ün nedeni ayrıştırılmadı. k=10'da en kötü kişinin AUC'si 0,35; oturum kayması hipotezi dev EDA'da sınanacak.
-- UD = DD − H tam: 31 özellikten 21'i bağımsız.
-- CA-159'da 2 kişinin 3 oturumu var; arşivde 795 değil 791 dosya var.
+- P3'ün nedeni ayrıştırılmadı; k=10'da en kötü kişi AUC 0,35 (oturum kayması hipotezi). UD = DD − H tam.
 
 ## Kullanıcı hakkında
 

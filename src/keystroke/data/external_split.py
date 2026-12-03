@@ -24,8 +24,18 @@ def select_and_split(
     return {pid: ("val" if i < n_val else "train") for i, pid in enumerate(chosen)}
 
 
-def write_split(path: Path, split: dict[str, str], header: str) -> None:
-    """Write ``id<TAB>split`` lines sorted by ID, after a ``#`` header saying how they were made."""
+def write_split(path: Path, split: dict[str, str], header: str, overwrite: bool = False) -> None:
+    """Write ``id<TAB>split`` lines sorted by ID, after a ``#`` header saying how they were made.
+
+    The file is a committed record. A different split (e.g. from a small cost run) is
+    refused unless ``overwrite`` is set, so it cannot replace the record by accident.
+
+    Raises:
+        FileExistsError: ``path`` holds a different split and ``overwrite`` is False.
+
+    """
+    if path.exists() and not overwrite and read_split(path) != split:
+        raise FileExistsError(f"{path} holds a different selection; pass overwrite to replace it")
     lines = [header] + [f"{pid}\t{split[pid]}" for pid in sorted(split)]
     path.write_text("\n".join(lines) + "\n")
 

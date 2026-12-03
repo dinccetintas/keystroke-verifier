@@ -108,5 +108,38 @@ Two rules misbehaved on real data and were changed before any training. Tests pi
    Shift/AltGraph, or from the character's case where the source records characters (CA-159).
 
 **Correction (same day, from the full parse):** "Enter appears only in CMU" is almost, not exactly, true. Enter
-ends every CMU attempt (9.1% of keystrokes). It occurs 3 times in the 12.8M Aalto keystrokes and 20 times in
-CA-159. The source-cue risk is unchanged.
+ends every CMU attempt (9.1% of keystrokes). It occurs 14 times in the 12.4M Aalto keystrokes and once in CA-159
+(counts after the second amendment). The source-cue risk is unchanged.
+
+## Second amendment (2026-12-03, after the independent code review of gate C11; user informed)
+
+An independent reviewer read only the code, the brief and this record. Each finding was reproduced on a synthetic
+input and pinned by a test before the fix. The rules above keep their intent. These points make them precise:
+
+1. **Aalto rows are not paired again.** A row is already one keystroke. Re-pairing its press and release by key
+   joined the press of one row to the release of another when the same key appeared in two overlapping rows: it
+   made up a hold and dropped a keystroke (1,102 times). Events now carry the row's id, and pairing uses it. The
+   long row's hold is masked.
+2. **Command keys.** A key pressed while Control, Alt or Meta is down is a shortcut, until that command key's own
+   release. Only when that release is missing does the command apply to the next key alone; any key uses it up,
+   an edit key included. The release counts as missing when the same key is pressed again more than 1 s later
+   (auto-repeat presses come faster). This keeps the first amendment's protection and also removes Ctrl+C,
+   Ctrl+V typed with Ctrl held down.
+3. **Backspace removes what it deleted.** That is one keystroke per Backspace, searched back across segment
+   boundaries, so a run of Backspaces removes a run of keys. With a command key held (Ctrl/Alt+Backspace) it
+   removes the last word. Check against the files: in CA-159, `=` (next to Backspace) is pressed 143 times but
+   never appears in a prompt or in the final typed text. The old rule kept 143 of them; the new one keeps none.
+   Removal is now 6.0% of Aalto content keys and 9.1% of CA-159's. That exceeds the "few percent" review line
+   above, so it is recorded here. These keystrokes are not in the final text, and CMU attempts contain no
+   deleted keystrokes, so the rule stays.
+4. **Wrong field count** in an Aalto row now splits the segment, as the rules table says. It was dropped without
+   a split. Files are split on newline only: `str.splitlines` also broke rows at U+0085, which the Latin-1
+   fallback produces inside sentences.
+5. **Clarification: a masked hold also masks the next flight.** A hold over 0.5 s means the release time is wrong
+   (a lost or late key-up), so a flight measured from it is wrong too. The pause rule then uses press-to-press
+   time over 5.5 s. The code already did this; the table above did not say it.
+6. **Not changed: a Shift whose release is lost** marks later keys `shifted`. Measured in CA-159, where letter
+   case is recorded: 14 lower-case letters out of 2,518 typed with Shift down, in 7 sessions. Too rare to justify
+   a rule.
+
+`make parse-external` was re-run. The data cards carry the new counts; CMU is unaffected.
