@@ -66,3 +66,51 @@ olduğu gibi veriyoruz.
 - **Açık:** Gün 1 kapısının anlat-geri (parça 2-5) ve `main`'e alma adımları kullanıcı kararıyla sonraya.
 - **Sıradaki:** Gün 2, veri seti taramasıyla, yeni oturumda.
 - **Aktif süre:** _doldur_
+
+## 2026-12-03 — Faz 1 (Veri, brief Part 1): tarama → indirme → parser → data card → kapı
+
+- **Yapılan:** C1-C11.
+  - Veri seti taraması (alt-ajan, `docs/dataset_survey.md`).
+  - Karar 005: Aalto masaüstü + CA-159; iki bağımsız eleştirmen.
+  - Karar 006: temsil ve parser kuralları; iki eleştirmen ve iki ek.
+  - Kod: `download.py` (3 kaynak), parser, CMU dönüşümü, Aalto ve CA-159 okuyucuları, seed'li dış bölme.
+  - Betikler: `parse_external.py`, `data_card_stats.py`. Make hedefleri: `data-external`, `parse-external`.
+  - 3 data card ve README "Data" bölümü. Fazlar brief'in Part'larına göre yeniden düzenlendi.
+- **Tahminler:** P6 tuttu (CMU gidiş-dönüş). P7 yalnızca Aalto'da tuttu: negatif flight %22,6; CA-159 %11,4;
+  CMU %11,1. P8 tuttu: eşsiz olaylar < %0,01.
+- **Tam parse'ın bulduğu kural hataları (Karar 006, ek 1):**
+  - Takılı komut tuşu oturumu yutuyordu: 1.286 tuş siliniyordu, düzeltmeden sonra 25.
+  - CapsLock sahte `shifted` üretiyordu: 771 oturumun 63'ü yarıdan fazla shifted çıkıyordu.
+- **Ölçümle çıkan bulgular:**
+  - CA-159 oturumları çoğunlukla aynı oturuşta: 632 aralığın 627'si 1 saatin altında. H8 sınırlandı
+    (Karar 005, bulgular).
+  - Enter dış kaynaklarda neredeyse yok (Aalto 14, CA-159 1).
+  - KeyRecs etiketleri karışık.
+- **C11 bağımsız kod incelemesi:** alt-ajan yalnızca kodu, brief'i ve Karar 006'yı gördü; 9 bulgu getirdi.
+  Hepsi sentetik girdiyle yeniden üretildi ve test edildi (Karar 006, ek 2).
+  1. Aalto satırları yeniden eşleniyordu: uydurma hold oluşuyor ve tuş düşüyordu (1.102 kez). Satır kimliğiyle düzeltildi.
+  2. Alan sayısı yanlış satır bölmüyordu. Düzeltildi.
+  3. `splitlines` cümle içindeki U+0085'te satırı bölüyordu. Yalnızca `\n`'de bölünüyor.
+  4. Maskelenen hold sonraki flight'ı da maskeliyordu. Kod doğru, kararın tablosu eksikti; netleştirildi.
+  5. Bırakılışı kaybolan Shift: ölçüldü (2.518'de 14), değiştirilmedi.
+  6. Komut tuşu artık kendi bırakılışına kadar etkili. Bırakılış yoksa yalnızca bir sonraki tuşu etkiliyor.
+  7. Her Backspace bir tuş siliyor, segment sınırını aşarak. Ctrl+Backspace bir kelime siliyor. Silinen tuş
+     oranı Aalto'da %6,0'a, CA-159'da %9,1'e çıktı. Gerekçe: `=` 143 kez basılmış, son metinde hiç yok;
+     yeni kural hiçbirini bırakmıyor.
+  8. Parse öncesi checksum doğrulanıyor; farklı bir seçim commit'li ID listesinin üzerine yazılamıyor.
+  9. Eksik testler eklendi.
+  - Sonuç: 186 test, lint temiz. Parse yeniden koşuldu, kartlar güncellendi.
+- **Öğrenilen:**
+  - Sayaçlar hata dedektörü. İki eşit sayaç (`auto_repeat` = `unpaired_release` = 1.102) bir hatanın imzasıydı;
+    ben açıklayıp geçmiştim, gözden geçiren yakaladı.
+  - Bir kuralın doğruluğu, kaynağın kendi "son metni" ile sınanabilir (`typed_text`).
+- **Hatalar:**
+  - data_card_stats yol hataları.
+  - Bir kartta "Enter yalnızca CMU'da" iddiası ölçülmeden yazılmıştı; düzeltildi.
+  - Aalto 1.102 eşitliğini önce "zararsız" diye kartlara yazmıştım; yanlıştı.
+- **Açık:**
+  - Anlat-geri: Gün 1 parça 2-5 ve Faz 1 (S11-S16).
+  - `main`'e alma; `origin/main` güncel değil.
+  - pyarrow onayı.
+- **Sıradaki:** Faz 2 (Embedding), yeni oturumda, plan önerisiyle.
+- **Aktif süre:** _doldur_

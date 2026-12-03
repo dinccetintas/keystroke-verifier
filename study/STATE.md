@@ -1,57 +1,68 @@
 # Durum
 
-_Son güncelleme: 2026-12-03, Gün 1 sonu. Sıradaki oturum: Gün 2._
+_Son güncelleme: 2026-12-03, Faz 1 (Veri, brief Part 1) sonu. Sıradaki oturum: Faz 2 (Embedding)._
 
 ## Neredeyiz
 
-**Gün 1 bitti ve `main`'e alındı** (2026-12-03, kullanıcı onayıyla). Kapının tek açık işi anlat-geri
-(aşağıda). Gün 2 `main`'den başlar. Eval kişileri hiç yüklenmedi; hiçbir eval sayısı yok.
+Fazlar artık brief'in Part'larına göre (`study/plan.md`). **Faz 1 bitti**: indirme, parser, CMU dönüşümü,
+data card'lar, README "Data" bölümü, bağımsız kod incelemesi (C11). İş `claude/affectionate-sagan-jh2oty`
+dalında. Eval kişileri hiç yüklenmedi.
 
-## Gün 1'de biten
+## Faz 1'de biten (ayrıntı: `study/plans/part1-data.md`, `study/journal.md`)
 
-- Veri: `make data` (MD5 kapısı), `splits.py`, `cmu.py` (şema + kilitli kasa, Karar 004).
-- Ölçüm aleti: `protocol.py`, `baseline.py` (Karar 003: MAD tabanı 0,0002 s), `cv.py` +
-  `configs/dev_cv_splits.json`, `scoring.py`, `bootstrap.py` (kişi bloklu, tek grup zorunlu), `aa.py`.
-- Sonuçlar (`docs/experiments.md`): baseline pooled AUC k=10 0,792, k=200 0,915; K&M dev'de 0,091
-  (yayınlanan 0,096). P1-P4 tuttu, P5 k=200'de tutmadı (Karar 001 "Evidence").
-- **Karar 002:** birincil = pooled AUC (k ortalaması, baseline 0,854); gerçek fark > 0,008 ve ≥ 8/10
-  fold; korkuluk EER +0,005, FNR@TNR99 +0,02; FPR@TPR95 yalnızca raporlanır; k'lar ayrı raporlanır.
-- Bağımsız denetim: ihlal yok, üç risk kapatıldı (`study/journal.md`, 2026-12-03).
-- Wiki 04 (scaled Manhattan), 05 (gürültü tabanı); rapor iskeleti `docs/report/report.md`; S6-S10.
-- 89 test yeşil, lint temiz.
+- **Karar 005:** Part 1 verisi = Aalto 136M masaüstü (full/laptop, qwerty) + CA-159 (Zenodo 20635546).
+  KeyRecs Part 1 verisi değil; kullanılırsa Part 2'de ayrı kol olur, yalnızca eğitimde. Etiketleri de
+  karışık: `DU` sütunu aslında UD. Ek bulgular: CA-159 oturumları çoğunlukla dakikalar arayla
+  (H8 sınırlı). Aalto'da 20.000 kişi sınırı ve gerekçesi.
+- **Karar 006 (+ iki ek):** temsil `(key, shifted, hold, flight=UD, t_press)`, NaN maskesi, segmentler yalnızca
+  kesintide bölünür. Eşikler: hold > 0,5 s NaN (sonraki flight da NaN), flight > 5 s bölme.
+  - Ek 1: CapsLock yok sayılır.
+  - Ek 2 (C11 incelemesi):
+    - Aalto satırları yeniden eşlenmez.
+    - Komut tuşu kendi bırakılışına kadar etkili; bırakılış yoksa yalnızca sonraki tuşu etkiler.
+    - Her Backspace bir tuş siler; silinen oran Aalto'da %6, CA-159'da %9.
+- Kod `src/keystroke/data/` ve `scripts/` altında; `make data data-external parse-external` (~1 dk parse).
+  Data card'lar `docs/data_cards/`; her sayı `data/processed/data_card_stats.json`'dan.
+- Tahminler: P6 tuttu (gidiş-dönüş). P7 yalnızca Aalto'da tuttu (negatif flight %22,6; CA-159 %11,4;
+  CMU %11,1). P8 tuttu (eşsiz olaylar < %0,01).
+- C11 kapısı: bağımsız kod incelemesi 9 bulgu getirdi, hepsi test edilip işlendi (journal). 186 test, lint temiz.
+- Plandan sapma: C10'un çıktısı `configs/<set>_split.json` değil, `data/<set>_user_ids.txt` oldu
+  (ID + train/val, seed 0, val %20).
 
-## Gün 1 kapısının açık işi (kullanıcı Gün 2'ye geçmeyi seçti)
+## Sıradaki adımlar: Faz 2, Embedding (`study/plan.md`)
 
-1. **Anlat-geri, parça 2-5:** protokol, baseline, dev-CV, bootstrap + A/A. Parça 1'i (veri, kilitli
-   kasa) Claude cevapladı; kullanıcı kendi cümleleriyle özetleyecek. Sorular `study/interview.md` S6-S10.
+1. Faz 2 planı `study/plans/part2-embedding.md` önerilir, kullanıcı onaylar. Kod ondan sonra yazılır.
+2. Faz 2'nin açacağı kararlar:
+   - pencere uzunluğu ve model girdisi dönüşümü (log/clip);
+   - NaN maskesini encoder nasıl okuyacak;
+   - Enter maskelensin mi;
+   - saat ızgarası: tüm kaynaklar ortak ızgaraya + jitter;
+   - batch'ler tek kaynaktan kurulsun;
+   - kaç Aalto kişisiyle eğitilecek (epoch süresi önce alt kümede ölçülür).
+3. Hipotezler: H7 (Aalto yalnızca ön-eğitim + ince ayarla yardım eder) ve H8 (CA-159 oturumları; sınırı
+   Karar 005'te). İlk öğrenilen modelde 3-5 seed; Karar 002'nin eşiği seed gürültüsüne göre güncellenir.
 
-## Sıradaki adımlar: Gün 2 (`study/plan.md`, takvim satırı 2)
+## Açık, kullanıcı kararı bekleyen
 
-1. **Veri seti taraması** (alt-ajan) → `docs/dataset_survey.md`; kullanılacak setleri kullanıcı seçer.
-   Aalto'da embedding eğiten önceki çalışmalar da burada kaynağından doğrulanır.
-2. Önce Gün 2 planı `study/plans/day2.md` yazılır, kullanıcı onaylar.
-3. Seçilen setin indirilmesi + checksum; parser önce testle, edge-case'ler; CMU gidiş-dönüş.
-4. **Eğitim maliyeti:** kişi sayısı seçilmeden önce epoch süresi alt kümede ölçülüp ölçeklenir.
-   (Bootstrap/skorlama maliyeti değişmez: val hep 17 CMU kişisi.)
-
-Gün 2 kapısı: parser testleri yeşil.
+- **Anlat-geri:** Gün 1 parça 2-5 (S6-S10) ve Faz 1 (S11-S16, `study/interview.md`). Kullanıcı söyleyince.
+- **`main`'e alma:** STATE eskiden "Gün 1 main'e alındı" diyordu. Ama `origin/main` 0c3a10d'de; Bölüm B
+  birleştirmesi (dc88e81) yalnızca bu dalda. Faz 0 ve Faz 1, kullanıcı onayıyla birlikte `main`'e alınır.
+- **pyarrow** bağımlılığı plansız eklendi (parquet için). İstenirse CSV'ye dönülebilir.
+- **Aktif süre:** kullanıcı dolduracak.
 
 ## İleriye dönük takipler
 
-- Gün 3: ilk öğrenilen modelde 3-5 seed → Karar 002'nin eşiği seed gürültüsüne göre güncellenir.
-- P3'ün nedeni (sahte pratiği mi, havuz büyüklüğü mü) ayrıştırılmadı; tek değişkenli ucuz deney mümkün.
-- k=10'da en kötü kişi AUC 0,35: oturum 1 → 5-8 kayması hipotezi; EDA'da dev verisiyle sınanır.
-- UD = DD − H tam: 31 özellikten 21'i bağımsız; encoder girdisi seçilirken kullanılır.
+- P3'ün nedeni ayrıştırılmadı; k=10'da en kötü kişi AUC 0,35 (oturum kayması hipotezi). UD = DD − H tam.
 
 ## Kullanıcı hakkında
 
-- Kişi-ayrık bölmeyi, maliyet tabanlı eşiği sezgisel biliyor. Somut tablo ve sayısal örnekle anlatım iyi çalışıyor. Her modülde terimi yeniden bağla.
-- Kavram soruları için ayrı bir oturum kullanıyor ("Kavram soruları — keystroke verifier"); oradan
-  gelen notlar ilgili wiki sayfasına işlenir.
+- Kısa, sade açıklama istiyor; uzun metin istemiyor. Bütünü kaçırmadan, aşırı derinleşmeden.
+- Kritik kararlarda bağımsız eleştirmen istiyor (005 ve 006'da yapıldı). Somut sayıyla anlatım iyi çalışıyor.
+- Kavram soruları için ayrı bir oturum kullanıyor; notlar wiki'ye işlenir.
 
 ## Bilinen ortam gerçekleri
 
-- 4 çekirdek, 15 GB RAM, GPU yok; `make dev-baseline` ~1 dk, A/A ~7 dk. Erişilebilir: CMU, Aalto zip `https://userinterfaces.aalto.fi/136Mkeystrokes/data/Keystrokes.zip`
-  (1,57 GB), PyPI, PyTorch CPU wheel'leri.
-- Ruff `docs/` altındaki markdown kod bloklarını da biçimlendirir; `study/` ruff dışında.
-- Commit'i lint'e bağla: `make lint && git commit ...` (`;` ile değil). Commit'lerde araç atfı yok.
+- 4 çekirdek, 15 GB RAM, GPU yok. Ham veri konteynerde: Aalto zip 1,57 GB, CA-159 12,6 MB. Yeni konteynerde
+  önce `make data data-external parse-external` çalıştırılır.
+- Commit'i lint'e `&&` ile bağla. Commit'lerde araç atfı yok. Ruff `docs/` altındaki markdown'u da biçimler.
+- CA-159 zip'indeki `.py` dosyası asla çalıştırılmaz. Arşivden okuyan Python `-I` ile çalışır.
