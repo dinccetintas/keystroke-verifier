@@ -114,3 +114,6 @@ olduğu gibi veriyoruz.
   - pyarrow onayı.
 - **Sıradaki:** Faz 2 (Embedding), yeni oturumda, plan önerisiyle.
 - **Aktif süre:** _doldur_
+
+- **Ek (aynı gün):** Kullanıcı onayıyla Faz 1 `main`'e alındı (ab8ad08). "origin/main güncel değil" notu
+  yanlıştı: Gün 1 Bölüm B birleştirmesi (dc88e81) zaten `main`'deydi.

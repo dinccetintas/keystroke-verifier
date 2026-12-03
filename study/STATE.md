@@ -5,8 +5,7 @@ _Son güncelleme: 2026-12-03, Faz 1 (Veri, brief Part 1) sonu. Sıradaki oturum:
 ## Neredeyiz
 
 Fazlar artık brief'in Part'larına göre (`study/plan.md`). **Faz 1 bitti**: indirme, parser, CMU dönüşümü,
-data card'lar, README "Data" bölümü, bağımsız kod incelemesi (C11). İş `claude/affectionate-sagan-jh2oty`
-dalında. Eval kişileri hiç yüklenmedi.
+data card'lar, README "Data" bölümü, bağımsız kod incelemesi (C11). `main`'e alındı. Eval kişileri hiç yüklenmedi.
 
 ## Faz 1'de biten (ayrıntı: `study/plans/part1-data.md`, `study/journal.md`)
 
@@ -45,8 +44,7 @@ dalında. Eval kişileri hiç yüklenmedi.
 ## Açık, kullanıcı kararı bekleyen
 
 - **Anlat-geri:** Gün 1 parça 2-5 (S6-S10) ve Faz 1 (S11-S16, `study/interview.md`). Kullanıcı söyleyince.
-- **`main`'e alma:** STATE eskiden "Gün 1 main'e alındı" diyordu. Ama `origin/main` 0c3a10d'de; Bölüm B
-  birleştirmesi (dc88e81) yalnızca bu dalda. Faz 0 ve Faz 1, kullanıcı onayıyla birlikte `main`'e alınır.
+- **`main`:** Faz 0 ve Faz 1 `main`'de (ab8ad08, kullanıcı onayıyla). Faz 2 yeni dalda başlar.
 - **pyarrow** bağımlılığı plansız eklendi (parquet için). İstenirse CSV'ye dönülebilir.
 - **Aktif süre:** kullanıcı dolduracak.
 
