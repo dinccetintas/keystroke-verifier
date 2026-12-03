@@ -1,4 +1,4 @@
-# Gün 2 planı — dış veri seçimi, indirme ve parser
+# Gün 2 planı — brief Part 1: dış veri seçimi, indirme, parser, data card
 
 ## Context
 
@@ -8,8 +8,24 @@ CMU satırlarını tek bir tuş vuruşu temsiline çeviren, edge-case'leri yazı
 sabitlenmiş bir parser. Encoder (Gün 4) bu temsili okuyacak; parser yanlışsa sonraki her ön-eğitim
 sonucu yanlış olur ve bunu metrikten fark edemeyiz. O yüzden önce kavram, sonra test, sonra kod.
 
-Gün 2 kapısı: **parser testleri yeşil** (birim + özellik tabanlı + altın dosya + CMU gidiş-dönüş),
-seçilen setin indirilmesi checksum'la tekrarlanabilir, edge-case kuralları karar kaydında.
+Gün 2 kapısı (kullanıcı kararıyla genişledi: **brief Part 1'in tamamı bugün**): parser testleri yeşil
+(birim + özellik tabanlı + altın dosya + CMU gidiş-dönüş), seçilen setin indirilmesi checksum'la
+tekrarlanabilir, edge-case kuralları karar kaydında ve README'de, **kullanılan her set için data card**.
+
+## Karar çerçevesi: her veri kararından önce sorulan sorular
+
+Bir dış set ancak beş soruya cevap verirse kullanılır; cevaplar Karar 005'te tablo olarak durur.
+
+| # | Soru | Neden önemli | Nasıl cevaplanır |
+| --- | --- | --- | --- |
+| Q1 Geçerlilik | Ham basış + bırakış + tuş etiketi var mı? | Brief şartı; yoksa ortak temsil kurulamaz | Belge + şema, kaynağından |
+| Q2 Genelleme | CMU'nun eksiğini kapatıyor mu? | Eksiğimiz **kişi sayısı** (34 kimlik), tuş sayısı değil; set farklı kişi kazandırmalı | Kullanıcı sayısı, kişi başı veri |
+| Q3 Alan farkı | Hedefe ne kadar benziyor (fiziksel klavye, kısa sabit metin, laboratuvar)? Fark nasıl kapatılır? | Fazla kişi, yanlış alandan gelirse encoder yanlış şeyi öğrenir | Cihaz, metin türü, saat çözünürlüğü; ~11 tuşluk pencereler |
+| Q4 Tekrar üretim | Betikle, e-postasız, sabit URL, izinli lisans? | Değerlendirici veriyi sıfırdan kurabilmeli | HEAD isteği, lisans metni, SHA-256 |
+| Q5 Sınanabilirlik | Yardım edip etmediğini nasıl bileceğiz? | Genelleme iddiası ancak görülmemiş kişilerde ölçülür | Dış set içi ayrı kişilerde doğrulama + CMU dev-CV'de dış verili/verisiz (Gün 4) |
+
+Genelleme ilkesi tek cümle: **dış veri encoder'a "kişiler arası fark nedir"i öğretir; bunun işe
+yaradığının tek kanıtı, eğitimde hiç görülmemiş CMU val kişilerindeki fark ve eşli CI'dır.**
 
 ## Kullanıcı kapıları (bu sırayla; her biri onay ister)
 
@@ -32,7 +48,8 @@ seçilen setin indirilmesi checksum'la tekrarlanabilir, edge-case kuralları kar
 | C6 | `src/keystroke/data/<set>.py` | Seçilen setin dosya biçimini okuyup ham olaylara çevirir (kişi, deneme/cümle) | Elle doğrulanmış küçük altın dosya (biçimi taklit eden sentetik örnek; gerçek veri commit edilmez) |
 | C7 | `cmu.py` → olaylar | CMU satırı: `press_0 = 0`, `press_i = Σ DD`, `release_i = press_i + H_i` → aynı parser | Gidiş-dönüş: 31 özellik geri geliyor (float toleransında); Hypothesis: zaman kaydırmaya değişmezlik, hold ≥ 0, DD = H + UD |
 | C8 | `scripts/parse_external.py` + sayaç raporu | Seçilen kullanıcıları parse eder; her kural kaç kez tetiklendi; süre ve disk | Gün 3 data card'ının girdisi; maliyet ölçümü (aşağıda) |
-| C9 | Kapı | Bağımsız kod gözden geçiren alt-ajan (yalnızca kod + brief Part 1) | Bulgular journal'a; düzeltmeler commit'li |
+| C9 | `docs/data_cards/<set>.md`, README "Data" bölümü | Kullanılan her set için bir sayfa (brief'in alanları: kullanıcı/deneme sayısı, cihaz, metin türü, saat çözünürlüğü, filtreler ve nedeni, CMU'dan farkı); README'de beş edge-case kuralı. CMU kartının istatistikleri yalnızca dev kişilerinden | Kartlardaki her sayı C8 raporundan ya da kaynaktan; elle yazılmış sayı yok |
+| C10 | Kapı | Bağımsız kod gözden geçiren alt-ajan (yalnızca kod + brief Part 1) ve brief Part 1 maddelerinin tek tek kontrolü | Bulgular journal'a; düzeltmeler commit'li |
 
 ## Edge-case'ler: seçenekler ve önerim (Karar 006'da kesinleşir)
 
@@ -79,7 +96,14 @@ seçilen kullanıcıların dosyaları çıkarılır.
   az sayıdaki kontrol dosya yoksa atlanır).
 - `make data-external` taze dizinde aynı SHA-256'yı üretiyor.
 - CMU gidiş-dönüşü dev kişilerinde çalışıyor; eval kişileri yüklenmiyor (`load_cmu` varsayılanı).
-- Sayaç raporu: her kural kaç vuruşu/denemeyi etkiledi; Gün 3 data card'ına girer.
+- Sayaç raporu: her kural kaç vuruşu/denemeyi etkiledi; data card'lara girer.
+- Brief Part 1 kontrol listesi: (1) bul + getir, tarama raporu; (2) checksum'lı betik; (3) ortak temsil,
+  CMU dahil; (4) set başına data card; beş edge-case README'de.
+
+## Zaman bütçesi
+
+Part 1 bugün kapanır; derinlik tuzağına düşmemek için: taramada en fazla 2 set kullanılır (biri Aalto),
+EDA yalnızca data card'ın istediği sayılar kadar (dağılım analizi Gün 3), eşikler parametre olarak kalır.
 
 ## Dal ve oturum
 
