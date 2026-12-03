@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from keystroke.data.cmu import ID_COLUMNS, KEYS, TIMING_COLUMNS
+from keystroke.data.keystrokes import KEYSTROKE_COLUMNS
 
 # (CMU column name, canonical key, shifted)
 CMU_KEYS = [
@@ -24,10 +25,6 @@ CMU_KEYS = [
     for name in KEYS
 ]
 
-KEYSTROKE_COLUMNS = [
-    "source", "subject", "session", "unit", "segment", "idx",
-    "key", "shifted", "hold", "flight", "t_press",
-]  # fmt: skip
 
 __all__ = ["CMU_KEYS", "KEYSTROKE_COLUMNS", "TIMING_COLUMNS", "cmu_to_keystrokes",
            "keystrokes_to_cmu"]  # fmt: skip

@@ -29,6 +29,12 @@ NAMED_CONTENT_KEYS = frozenset({"Space", "Enter", "UNK"})
 SHIFTED_SYMBOLS = dict(zip('!@#$%^&*()_+{}|:"<>?~', "1234567890-=[]\\;',./`", strict=True))
 
 
+KEYSTROKE_COLUMNS = [
+    "source", "subject", "session", "unit", "segment", "idx",
+    "key", "shifted", "hold", "flight", "t_press",
+]  # fmt: skip
+
+
 @dataclass(frozen=True)
 class Event:
     """One key event: ``kind`` is "down", "up" or "break" (an interruption, no key)."""
@@ -200,3 +206,14 @@ def parse_events(events: Iterable[Event], counts: Counter) -> list[list[Keystrok
     counts["segments"] += len(segments)
     counts["keystrokes"] += sum(len(s) for s in segments)
     return segments
+
+
+def segment_records(
+    source: str, subject: str, session: int, unit: str, segments: list[list[Keystroke]]
+) -> list[tuple]:
+    """Rows in ``KEYSTROKE_COLUMNS`` order for one unit's segments."""
+    return [
+        (source, subject, session, unit, s, i, k.key, k.shifted, k.hold, k.flight, k.press)
+        for s, segment in enumerate(segments)
+        for i, k in enumerate(segment)
+    ]
