@@ -21,6 +21,9 @@ from evaluate import operating_points
 METRICS = ("auc", "fpr@tpr0.95", "fnr@tnr0.99", "eer")
 KEY_COLUMNS = ["subject", "enroll_k", "attempt_subject", "sessionIndex", "rep", "label"]
 N_BOOT = 1000
+# One half or the evaluation set: 17 subjects, each with 200 genuine + 16 x 40 impostor rows.
+GROUP_SIZE = 17
+ROWS_PER_SUBJECT = 200 + (GROUP_SIZE - 1) * 40
 LEVEL = 0.95
 
 
@@ -40,6 +43,25 @@ def replicate_index(blocks: dict[str, np.ndarray], drawn: np.ndarray) -> np.ndar
     return np.concatenate([blocks[subject] for subject in drawn])
 
 
+def check_one_group(scores: pd.DataFrame) -> None:
+    """Refuse score files that are not exactly one 17-subject group.
+
+    Decision 001 computes pooled metrics within one validation half and never across
+    halves. Concatenated folds would merge a subject's blocks from different halves, and
+    two joined halves would pool across encoders; both are refused here.
+
+    Raises:
+        ValueError: wrong number of subjects, or a subject without exactly 840 rows per k.
+
+    """
+    n_subjects = scores["subject"].nunique()
+    if n_subjects != GROUP_SIZE:
+        raise ValueError(f"Expected one group of {GROUP_SIZE} subjects, got {n_subjects}.")
+    counts = scores.groupby(["subject", "enroll_k"]).size()
+    if (counts != ROWS_PER_SUBJECT).any():
+        raise ValueError(f"Each subject needs {ROWS_PER_SUBJECT} rows per enroll_k.")
+
+
 def _interval(
     files: list[pd.DataFrame],
     statistic: Callable[[list[dict[str, float]]], dict[str, float]],
@@ -48,6 +70,8 @@ def _interval(
     level: float,
 ) -> pd.DataFrame:
     """Bootstrap ``statistic`` of the files' pooled metrics, per ``enroll_k``."""
+    for scores in files:
+        check_one_group(scores)
     draws = draw_subjects(list(files[0]["subject"].unique()), n_boot, seed)
     tail = (1 - level) / 2
     rows = []

@@ -94,3 +94,18 @@ def test_committed_splits_match_the_development_subjects():
     seed = json.loads(SPLITS_PATH.read_text())["seed"]
 
     assert halves == make_halves(dev, 5, seed=seed)
+
+
+def test_stored_halves_of_unequal_size_are_refused(tmp_path):
+    path = tmp_path / "splits.json"
+    halves = make_halves(DEV, 5, seed=1)
+    first, second = halves[0]
+    halves[0] = (first + second[:1], second[1:])  # 18 / 16, still a partition
+    save_halves(path, halves, seed=1)
+
+    with pytest.raises(ValueError):
+        load_halves(path, DEV)
+
+
+def test_splits_path_does_not_depend_on_the_working_directory():
+    assert SPLITS_PATH.is_absolute()

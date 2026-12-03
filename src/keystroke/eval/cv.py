@@ -16,7 +16,9 @@ from pathlib import Path
 
 import numpy as np
 
-SPLITS_PATH = Path("configs") / "dev_cv_splits.json"
+from keystroke.paths import REPO_ROOT
+
+SPLITS_PATH = REPO_ROOT / "configs" / "dev_cv_splits.json"
 N_REPEATS = 5
 CV_SEED = 2026  # fixed before any result was seen
 
@@ -76,7 +78,7 @@ def load_halves(path: Path, development: list[str]) -> Halves:
     development subjects (for instance an evaluation subject) is refused.
 
     Raises:
-        ValueError: a repetition does not partition ``development`` into two halves.
+        ValueError: a repetition does not partition ``development`` into two equal halves.
 
     """
     record = json.loads(path.read_text())
@@ -85,6 +87,8 @@ def load_halves(path: Path, development: list[str]) -> Halves:
     for first, second in halves:
         if sorted(first + second) != expected or set(first) & set(second):
             raise ValueError(f"{path} does not partition the development subjects.")
+        if len(first) != len(second):
+            raise ValueError(f"{path} has halves of unequal size ({len(first)}/{len(second)}).")
     return halves
 
 

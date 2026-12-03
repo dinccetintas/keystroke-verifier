@@ -106,3 +106,24 @@ def test_paired_files_must_hold_the_same_attempts():
 
     with pytest.raises(ValueError):
         paired_difference_ci(SCORES, shuffled, n_boot=10, seed=0)
+
+
+def test_rows_from_several_folds_are_refused():
+    """Decision 001: pooled metrics are computed within one half, never across halves."""
+    two_folds = pd.concat([SCORES, SCORES], ignore_index=True)
+
+    with pytest.raises(ValueError):
+        bootstrap_ci(two_folds, n_boot=5, seed=0)
+
+
+def test_two_halves_of_a_repeat_joined_are_refused():
+    other_half = noisy_scores(seed=1, subjects=[f"s{i:03d}" for i in range(30, 47)])
+    joined = pd.concat([SCORES, other_half], ignore_index=True)
+
+    with pytest.raises(ValueError):
+        bootstrap_ci(joined, n_boot=5, seed=0)
+
+
+def test_incomplete_subject_is_refused():
+    with pytest.raises(ValueError):
+        bootstrap_ci(SCORES.drop(index=[0, 1]), n_boot=5, seed=0)
