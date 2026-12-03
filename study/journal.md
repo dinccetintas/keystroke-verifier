@@ -47,3 +47,22 @@ olduğu gibi veriyoruz.
   (kohort/arka plan kuralları) henüz yok → Gün 3 sonrası denetimde.
 - **Kural (Karar 004):** scriptler `freeze_record`/`repo_root` parametrelerini hiç geçmez; CSV'yi yükleyici
   dışında kimse okumaz. Her kapı denetiminde grep ile kontrol edilir.
+
+## 2026-12-02 / 03 — Gün 1, Bölüm B (yürüyen iskelet)
+
+- **Yapılan:** B1-B12: indirme (MD5), bölme, yükleyici + kilitli kasa, protokol, scaled Manhattan, dev-CV
+  yarıları, skorlama, kişi bloklu bootstrap, `make dev-baseline`, K&M kontrolü, A/A testi, rapor iskeleti.
+  B13: bağımsız denetim (yukarıdaki kayıt) ve üç düzeltme. Wiki 04-05, Kararlar 002-004, soru bankası S6-S10.
+  Kullanıcı kavram soruları için ayrı bir oturum açtırdı.
+- **Alınan kararlar:** MAD tabanı = saat doğruluğu 0,0002 s (003); birincil metrik pooled AUC, gerçek fark
+  > 0,008 ve ≥ 8/10 fold, EER ve FNR@TNR99 korkuluk, FPR@TPR95 yalnızca rapor (002); kilit git varken
+  commit + etiket ister (004); dev fold skorları git dışında; `typist` → `attempt_subject`.
+- **Öğrenilen:** Baseline yayınlanan sonucu yeniden üretiyor (0,091 / 0,096). Tek global eşiğin bedeli AUC'de
+  değil çalışma noktalarında görünüyor (P5). Satır bazlı bootstrap 7,7 kat dar; fold'lar bağımsız değil
+  (A/A'da 10/10 şans). UD = DD − H tam. Dış veri bootstrap maliyetini değil eğitim maliyetini büyütür.
+- **Hatalar:** İki kez lint'i geçmeden commit (zincirde `;`), düzeltme commit'leriyle kapatıldı. Kayda bir
+  aritmetik hatası (P1 "0,7 SE", doğrusu 0,4) ve kullanıcıya bir yanlış ("şema kontrolü zamanlamalara
+  dokunmaz") — ikisi de düzeltildi.
+- **Açık:** Gün 1 kapısının anlat-geri (parça 2-5) ve `main`'e alma adımları kullanıcı kararıyla sonraya.
+- **Sıradaki:** Gün 2, veri seti taramasıyla, yeni oturumda.
+- **Aktif süre:** _doldur_

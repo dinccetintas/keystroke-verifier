@@ -1,60 +1,59 @@
 # Durum
 
-_Son güncelleme: 2026-12-03, Gün 1 Bölüm B, B11 sonrası ara kayıt._
+_Son güncelleme: 2026-12-03, Gün 1 sonu. Sıradaki oturum: Gün 2._
 
 ## Neredeyiz
 
-**Gün 1, Bölüm B: B1-B11 bitti** ve push edildi (dal `claude/optimistic-cray-ia0dih`; Bölüm A PR #1
-ile `main`'de). **Sıradaki: B12** (rapor iskeleti), sonra B13 (denetçi, anlat-geri, `main`).
-Eval kişileri hiç yüklenmedi; hiçbir eval sayısı yok.
+**Gün 1 teknik olarak bitti; kapının iki işi açık** (aşağıda). Gün 1'in tamamı
+`claude/optimistic-cray-ia0dih` dalında ve push edildi; **`main`'e henüz alınmadı** (`main`'de yalnızca
+Bölüm A var). Gün 2 bu dalın üzerine kurulur. Eval kişileri hiç yüklenmedi; hiçbir eval sayısı yok.
 
-## Biten (Bölüm B)
+## Gün 1'de biten
 
-- B1-B3 veri: `make data` (MD5 kapısı), `splits.py`, `cmu.py` (şema + kilitli kasa).
-- B4-B8 ölçüm aleti: `protocol.py` (`attempt_subject`), `baseline.py` + Karar 003 (MAD tabanı
-  0,0002 s), `cv.py` + `configs/dev_cv_splits.json`, `scoring.py`, `bootstrap.py`.
-- B9 `make dev-baseline`: pooled AUC k=10 0,792, k=200 0,915 (`docs/experiments.md`).
-- B10 `scripts/km_check.py`: K&M dev'de 0,0912. **P1-P4 tuttu, P5 k=200'de tutmadı** (AUC);
-  P3'ün nedeni (pratik mi, havuz mu) ayrıştırılmadı. Karar 001 "Evidence" dolduruldu.
-  Yan bulgu: UD = DD − H tam; 31 özellikten 21'i bağımsız.
-- B11 A/A (`eval/aa.py`, `scripts/aa_test.py`) → **Karar 002**: birincil = pooled AUC (k ortalaması);
-  gerçek fark > 0,008 ve ≥ 8/10 fold; korkuluk EER +0,005, FNR@TNR99 +0,02; FPR@TPR95 yalnızca
-  raporlanır; k'lar ayrı raporlanır. Gün 3'te seed gürültüsü ölçülüp eşik güncellenecek.
-- 74 test yeşil, lint temiz.
+- Veri: `make data` (MD5 kapısı), `splits.py`, `cmu.py` (şema + kilitli kasa, Karar 004).
+- Ölçüm aleti: `protocol.py`, `baseline.py` (Karar 003: MAD tabanı 0,0002 s), `cv.py` +
+  `configs/dev_cv_splits.json`, `scoring.py`, `bootstrap.py` (kişi bloklu, tek grup zorunlu), `aa.py`.
+- Sonuçlar (`docs/experiments.md`): baseline pooled AUC k=10 0,792, k=200 0,915; K&M dev'de 0,091
+  (yayınlanan 0,096). P1-P4 tuttu, P5 k=200'de tutmadı (Karar 001 "Evidence").
+- **Karar 002:** birincil = pooled AUC (k ortalaması, baseline 0,854); gerçek fark > 0,008 ve ≥ 8/10
+  fold; korkuluk EER +0,005, FNR@TNR99 +0,02; FPR@TPR95 yalnızca raporlanır; k'lar ayrı raporlanır.
+- Bağımsız denetim: ihlal yok, üç risk kapatıldı (`study/journal.md`, 2026-12-03).
+- Wiki 04 (scaled Manhattan), 05 (gürültü tabanı); rapor iskeleti `docs/report/report.md`; S6-S10.
+- 89 test yeşil, lint temiz.
 
-## Sıradaki adımlar (ayrıntı: `study/plans/day1.md`)
+## Gün 1 kapısının açık işleri (kullanıcı Gün 2'ye geçmeyi seçti)
 
-1. B12: `docs/report/report.md` iskeleti; baseline dev sayıları, eval sütunları "kilitli".
-2. Wiki 05 (gürültü tabanı, A/A, bootstrap) — kavram koddan sonra yazıldı, telafi edilmeli.
-3. B13: bağımsız denetçi alt-ajan (yalnızca kod + brief), anlat-geri, kullanıcı onayıyla `main`.
+1. **Anlat-geri, parça 2-5:** protokol, baseline, dev-CV, bootstrap + A/A. Parça 1'i (veri, kilitli
+   kasa) Claude cevapladı; kullanıcı kendi cümleleriyle özetleyecek. Sorular `study/interview.md` S6-S10.
+2. **`main`'e alma** — kullanıcı onayıyla, anlat-geriden sonra.
 
-Gün 1 kapısı: hat uçtan uca dev'de çalışıyor; eval için hiçbir sayı üretilmemiş.
+## Sıradaki adımlar: Gün 2 (`study/plan.md`, takvim satırı 2)
 
-## Kullanıcı hakkında (anlatımı ayarlamak için)
+1. **Veri seti taraması** (alt-ajan) → `docs/dataset_survey.md`; kullanılacak setleri kullanıcı seçer.
+   Aalto'da embedding eğiten önceki çalışmalar da burada kaynağından doğrulanır.
+2. Önce Gün 2 planı `study/plans/day2.md` yazılır, kullanıcı onaylar.
+3. Seçilen setin indirilmesi + checksum; parser önce testle, edge-case'ler; CMU gidiş-dönüş.
+4. **Eğitim maliyeti:** kişi sayısı seçilmeden önce epoch süresi alt kümede ölçülüp ölçeklenir.
+   (Bootstrap/skorlama maliyeti değişmez: val hep 17 CMU kişisi.)
 
-- Kişi-ayrık bölmeyi ve maliyet tabanlı eşik seçimini sezgisel olarak biliyor.
-- Yeni olan: pozitif sınıfın *gerçek kullanıcı* olması (fraud alışkanlığının tersi), precision'ın sınıf
-  oranına bağlılığı, k / şablon / test ayrımı, dev-CV, kohort. Şablon ile test setini bir kez karıştırdı.
-- Somut tablo ve sayısal örnekle anlatım iyi çalışıyor. Kod yazarken her modülde terimi yeniden bağla.
+Gün 2 kapısı: parser testleri yeşil.
 
-## Açık konular
+## İleriye dönük takipler
 
-- **Eğitim maliyeti ve kişi sayısı (kullanıcı sorusu, Gün 1):** dış veri bootstrap/skorlama maliyetini
-  değiştirmez (val hep 17 CMU kişisi); eğitimi ve × 10 fold'u büyütür. Gün 2'de kişi sayısı seçilmeden önce
-  epoch süresi alt kümede ölçülüp ölçeklenir; Gün 4 kimlik sayısı eğrisi doyma noktasını gösterir.
-- **Veri seti taraması Gün 2'nin ilk işi** (kullanıcı kararı: önce Gün 1 bitsin). Alt-ajanla yapılacak,
-  sonuç `docs/dataset_survey.md`'ye; kullanılacak setleri kullanıcı seçer.
-- Aalto üzerinde embedding eğiten önceki çalışmalar henüz doğrulanmadı (literatür çıpası).
+- Gün 3: ilk öğrenilen modelde 3-5 seed → Karar 002'nin eşiği seed gürültüsüne göre güncellenir.
+- P3'ün nedeni (sahte pratiği mi, havuz büyüklüğü mü) ayrıştırılmadı; tek değişkenli ucuz deney mümkün.
+- k=10'da en kötü kişi AUC 0,35: oturum 1 → 5-8 kayması hipotezi; EDA'da dev verisiyle sınanır.
+- UD = DD − H tam: 31 özellikten 21'i bağımsız; encoder girdisi seçilirken kullanılır.
+
+## Kullanıcı hakkında
+
+- Kişi-ayrık bölmeyi, maliyet tabanlı eşiği sezgisel biliyor. Somut tablo ve sayısal örnekle anlatım iyi çalışıyor. Her modülde terimi yeniden bağla.
+- Kavram soruları için ayrı bir oturum kullanıyor ("Kavram soruları — keystroke verifier"); oradan
+  gelen notlar ilgili wiki sayfasına işlenir.
 
 ## Bilinen ortam gerçekleri
 
-- 4 çekirdek, 15 GB RAM, GPU yok. Kod cihazdan bağımsız; GPU'ya geçiş ölçümle.
-- Erişilebilir: CMU CSV `https://www.cs.cmu.edu/~keystroke/DSL-StrongPasswordData.csv` (4,7 MB),
-  Aalto zip `https://userinterfaces.aalto.fi/136Mkeystrokes/data/Keystrokes.zip` (1,57 GB), PyPI,
-  PyTorch CPU wheel'leri.
-- Ruff markdown içindeki kod bloklarını da biçimlendiriyor; `study/` ruff dışında.
-- Bu oturumda commit'lere araç atfı eklenmiyor (CLAUDE.md, kullanıcı kararı).
-
-## Yeni oturumu başlatma cümlesi
-
-> `study/STATE.md`'yi oku ve "Sıradaki adımlar"dan devam et. Önce nerede olduğumuzu üç cümleyle özetle.
+- 4 çekirdek, 15 GB RAM, GPU yok; `make dev-baseline` ~1 dk, A/A ~7 dk. Erişilebilir: CMU, Aalto zip `https://userinterfaces.aalto.fi/136Mkeystrokes/data/Keystrokes.zip`
+  (1,57 GB), PyPI, PyTorch CPU wheel'leri.
+- Ruff `docs/` altındaki markdown kod bloklarını da biçimlendirir; `study/` ruff dışında.
+- Commit'i lint'e bağla: `make lint && git commit ...` (`;` ile değil). Commit'lerde araç atfı yok.

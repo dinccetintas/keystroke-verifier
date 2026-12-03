@@ -60,8 +60,8 @@ Her soru için: senin ilk cevabın, eksik kalan nokta, ve mülakatta verilecek t
 - **İlk cevabın:** _henüz sorulmadı._
 - **Toparlanmış:** "Kural kodda: yükleyici varsayılan olarak yalnızca 34 dev kişisini döndürüyor; eval
   kişileri ancak dondurma kaydı `pre-eval-freeze` etiketli commit'te varsa açılıyor (Karar 004). CV
-  bölmesi okunurken tam olarak dev kişilerini kapsadığı denetleniyor. Bağımsız bir denetçi yalnızca kodu
-  görerek eval'den sayı üreten bir yol aramadı-buldu değil, bulamadı; bulduğu üç zayıflığı kapattım. Git
+  bölmesi okunurken tam olarak dev kişilerini kapsadığı denetleniyor. Yalnızca kodu gören bağımsız bir
+  denetçi eval'den sayı üreten bir yol aradı ve bulamadı; bulduğu üç zayıflığı kapattım. Git
   geçmişinde dondurma kaydı eval sayılarından önce görünüyor."
 - **Tuzak:** Şema kontrolü eval satırlarına da bakıyor (satır sayısı, eksik değer). Hiçbir istatistik
   üretmiyor; bunu saklamadan söyle.
