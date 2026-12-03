@@ -2,7 +2,7 @@
 
 ## Context
 
-Faz 0 ölçüm aletini (dev-CV, Karar 002 kuralı), Faz 1 veriyi (Aalto 20k, CA-159 155 kişi, ortak temsil) kurdu.
+Faz 0 ölçüm aletini (dev-CV, Karar 002 kuralı), Faz 1 veriyi (eğitimde Aalto 16.000, CA-159 124 kişi; ortak temsil) kurdu.
 Faz 2'nin işi: CMU dev kişilerinde eğitilen bir encoder `f(deneme) → R^d`, ve brief'in üç sorusuna sayıyla cevap:
 **az kimlik** (ne yardım etti, ne etmedi, nasıl biliyoruz), **dayanıklılık** (eksik/gürültülü zamanlama),
 **sızıntısız model seçimi**. Çıta: baseline, dev-CV pooled AUC **0,854** (k ortalaması). Eval kişileri kilitli.
@@ -47,8 +47,8 @@ Not: E1 → E3-A0 iki şeyi birden değiştirir (girdi biçimi ve model). Bu dü
 | D3 | `src/keystroke/eval/encoder_cv.py` | Encoder'dan bağımsız dev-CV hattı: fold train'de eğit, val'i göm, sabit doğrulayıcıyla skorla | Sızıntı assert'i (val kişisi eğitimde yok), aynı seed aynı skor, karışık-etiket kanaryası |
 | D4 | E1 doğrusal | İlk öğrenilmiş basamak | Katkı satırı (baseline'a fark) |
 | D5 | E3 encoder + A0 | Maliyet ölçümü, ayar fold'unda ızgara, 5 seed → seed tabanı | Karar 002 eki; kimlik eğrisi 8/12/17 (Karar 001'in vaadi) |
-| D6 | Pilot | A0 vs A1, ayar fold'u, 1 seed: çalışıyor mu, ne kadar sürüyor | Kanıt değil; yalnızca hesap planı |
-| D7 | Karar 007 koşuları | Öncelik sırasıyla: A3 → karışık etiket → A1, A2 → doz → kısayol | Her koşu `docs/experiments.md`'ye |
+| D6 | Pilot | A0 ve A1, ayar fold'u, 1 seed: süre ve sağlama kapısı | CMU metriği hesaplanmaz; yalnızca hesap planı |
+| D7 | Karar 007 koşuları | Sağlama kapısı → A0 (5 seed) → A3 (3 seed); koşullu: karışık etiket → A1, A2 → doz → kısayol | Her koşu `docs/experiments.md`'ye |
 | D8 | Dayanıklılık (dev) | Val-fold test denemelerinde zamanlamaların %0-50'si düşürülür/bozulur; baseline ve en iyi encoder | Eğri; maske yolu Karar 006'daki NaN ile aynı |
 | D9 | Mesafe figürü | Val-fold kişilerinde gerçek/sahte mesafe dağılımı, baseline vs encoder | `docs/report/` figürü |
 | D10 | Kapı | Bağımsız kod gözden geçiren + sızıntı denetçisi (yalnızca kod); karar kayıtları; rapor paragrafı | Bulgular journal'a, düzeltmeler commit'li |
