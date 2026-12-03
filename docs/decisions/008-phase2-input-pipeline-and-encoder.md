@@ -135,7 +135,42 @@ show that learning helps; the baseline (0.854) stays the bar for the whole syste
 baseline to the control row changes several things at once (scorer, 19 inputs instead of 31,
 clipping, population standardisation), so it is not attributed to any one of them.
 
-## 5. NaN mask — open
+## 5. Missing timings — proposed (2026-12-03); components tested once the encoder exists
+
+**Facts.** Inside a window, missing holds are 0.06% (Aalto), 0.01% (CA-159), 0% (CMU); the
+robustness test (brief Part 2) drops up to 50%. Without action the encoder would meet missing values
+almost only at test time.
+
+**Default:**
+1. **Value + indicator.** A missing timing is set to 0 after standardisation (the population mean)
+   and a per-timing indicator (1 = missing) is added: 19 values + 19 bits. Without the indicator, a
+   filled value cannot be told from a typist who hit the mean exactly.
+2. **Training-time masking.** Each training window drops every timing with probability q, with q drawn
+   per window from U(0, 0.5), so training covers the test's range.
+
+Evidence (study notes, wiki 09): zero fill + indicators was the best simple option in Lipton et al.
+(arXiv 1606.04130) and Che et al. (arXiv 1606.01865); constant fill is consistent only if missing
+values also occur in training (Josse et al., arXiv 1902.06931); dropping inputs in training gives
+robustness to missing channels (ModDrop, arXiv 1501.00102). Che et al. warn that indicators can add
+noise when missingness is unrelated to the label, as in our random drops. Hence the test.
+
+| Option | For | Against |
+| --- | --- | --- |
+| **Zero fill + indicator + training masking (default)** | Best simple option in the literature; covers the test's range in training | Two components with indirect evidence; tested below |
+| Zero fill only | Simplest | Filled = mean; never trained on missing values |
+| Learned mask value | Supported as an imputation component (ReMasker, arXiv 2309.13793) | No evidence it beats an indicator for classification; more to explain |
+| Fill with the subject's mean | Natural for a template | An encoder embeds one attempt; it has no subject mean |
+
+**Pre-registered test** (step D8, with the CMU-only encoder A0, 3 seeds, dev-CV). Arms: default;
+default without the indicator; default without training masking. Each validation half is scored with
+a fraction p ∈ {0, 0.1, 0.2, 0.3, 0.5} of the 19 timings dropped at random in every **test** attempt
+(enrolment stays clean; seeded). Metric: pooled AUC averaged over k and over p (area under the
+robustness curve). Rule: a component stays only if removing it is really worse under decision 002;
+otherwise the simpler arm wins. Guardrail: at p = 0 a kept component may not cost more than the
+threshold.
+
+**Prediction:** training masking really helps (large gain at p ≥ 0.2); the indicator is inconclusive
+once masking is present, because the drops are random.
 
 ## 6. Batches — open
 
