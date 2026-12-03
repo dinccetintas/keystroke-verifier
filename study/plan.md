@@ -197,9 +197,9 @@ istatistiklerinden. Dev'de tasarlanır, dondurulmuş modelle eval'de bir kez ko�
 | Gün | İş | Kapı |
 | --- | --- | --- |
 | 1 | Repo + Karar 001 (protokol, fold, metrik). Literatür çıpası (Killourhy & Maxion; Aalto'da embedding eğiten önceki çalışmalar — kaynaktan doğrulanır). **Yürüyen iskelet:** CMU-dev yükle → baseline → dev fold'larında `scores.csv` biçimi → scorer → bootstrap. K&M kontrolü, gürültü tabanı. Rapor iskeleti açılır. | Hat uçtan uca dev'de çalışıyor |
-| 2 | Veri seti taraması, Aalto indirme + checksum, parser (önce test) + edge-case'ler, CMU gidiş-dönüş. | Parser testleri yeşil |
+| 2 | Brief Part 1'in tamamı: veri seti taraması, indirme + checksum, parser (önce test) + edge-case'ler, CMU gidiş-dönüş, data card'lar. Gün 4'ün veri kısmı: dış set kişi-ayrık bölmesi, ~11 tuşluk pencereler, epoch maliyeti → dış kullanıcı sayısı. (2026-12-03 kullanıcı kararıyla genişledi.) | Parser testleri yeşil, data card'lar yazılı |
 | 3 | EDA (dev + Aalto), data card'lar, alan farkı. Ucuz basamaklar: normalizasyon, V2 büzülme, E1 doğrusal. | Katkı defterinde ilk satırlar |
-| 4 | E2/E3 encoder; dış verili/verisiz; Aalto içi sağlama; kimlik sayısı eğrisi. | Dış veri sorusu cevaplı (olumlu ya da olumsuz) |
+| 4 | E2/E3 encoder; dış verili/verisiz; Aalto içi sağlama; kimlik sayısı eğrisi (veri hazırlığı Gün 2'de yapıldı). | Dış veri sorusu cevaplı (olumlu ya da olumsuz) |
 | 5 | Doğrulayıcı ekseni, tek-sınıf vs iki-sınıf, augmentation, dayanıklılık tasarımı, eşikler. Kostümlü prova, dondurma kaydı. | `pre-eval-freeze` etiketi |
 | 6 | Eval açılır: tablo + CI, eşli fark, kişi bazlı analiz, eşik aktarımı, dayanıklılık. Rapor sonuçları yazılır. Temiz checkout provası. | **Çekirdek tamam** |
 | 7 | Uzantılar (açıklama, izleme + dashboard taslağı), rapor son hali, sunum provası, soru bankası. | Teslim paketi |
