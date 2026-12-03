@@ -102,7 +102,41 @@ takes the nearest ROC point; P1 uses interpolation to match the publication and 
 
 ## Evidence
 
-To be filled on Day 1, part B: the ten halves' baseline table, the P1-P5 outcomes and the A/A spread.
+Recorded on 2026-12-02 (Day 1, part B). Development subjects only; evaluation subjects were not
+loaded. The A/A spread follows with decision 002.
+
+**Killourhy & Maxion protocol on the 34 development subjects** (`scripts/km_check.py`, commit
+`1f6c18e`; 33 impostors per subject). Mean per-subject EER (sd):
+
+| Detector | Interpolated EER (R script) | Nearest-point EER (brief's scorer) | Published, 51 subjects |
+| --- | --- | --- | --- |
+| Scaled Manhattan | 0.0912 (0.0707) | 0.0911 (0.0714) | 0.0962 (0.0694) |
+| Mahalanobis | 0.1092 (0.0698) | 0.1106 (0.0693) | 0.1101 (0.0645) |
+| Manhattan | 0.1495 (0.1022) | 0.1489 (0.1020) | 0.1529 (0.0925) |
+| Euclidean | 0.1694 (0.1004) | 0.1696 (0.1011) | 0.1706 (0.0952) |
+
+**Baseline on development cross-validation** (`make dev-baseline`, commit `21047e5`; full table in
+`docs/experiments.md`). Means over the 10 folds (sd across folds):
+
+| enroll_k | View | AUC | FPR@TPR95 | FNR@TNR99 | EER |
+| --- | --- | --- | --- | --- | --- |
+| 10 | pooled | 0.7924 (0.0201) | 0.6106 | 0.9653 | 0.2831 |
+| 10 | per-subject mean | 0.8040 (0.0187) | 0.4393 | 0.7139 | 0.2324 |
+| 200 | pooled | 0.9150 (0.0125) | 0.3950 | 0.7105 | 0.1564 |
+| 200 | per-subject mean | 0.9106 (0.0123) | 0.3487 | 0.4823 | 0.1415 |
+
+**Outcomes:**
+
+| ID | Outcome | Detail |
+| --- | --- | --- |
+| P1 | **Held** | 0.0912, inside [0.06, 0.13]; 0.4 standard errors below 0.0962 (standard error of a 34-subject mean ≈ 0.0694 / √34 ≈ 0.012) |
+| P2 | **Held** | Same order as published: scaled Manhattan < Mahalanobis < Manhattan < Euclidean |
+| P3 | **Held, cause not isolated** | Per-subject mean EER at k = 200 is 0.1415 in our protocol against 0.0911 under Killourhy & Maxion on the same 34 subjects (both nearest-point). Two things differ between the protocols: impostor attempts (sessions 5-8 reps 1-10 against session 1 reps 1-5) and impostor pool (16 against 33 subjects). The prediction's reason, impostor practice, is the likelier cause but was not tested on its own |
+| P4 | **Held** | k = 10 is worse on all four pooled metrics, by 0.12 AUC |
+| P5 | **Held at k = 10, failed at k = 200** | Pooled AUC is below the per-subject mean at k = 10 (0.7924 against 0.8040; 8 of 10 folds) but slightly above it at k = 200 (0.9150 against 0.9106; 7 of 10 folds). On the three threshold metrics pooled is worse at both sizes (k = 200: FNR@TNR99 0.7105 against 0.4823), so the cost of one global threshold shows at operating points rather than in AUC |
+
+Side finding: the timings satisfy `UD.a.b = DD.a.b − H.a` exactly (largest deviation 8.9e-16 s over
+all development rows), so only 21 of the 31 features are linearly independent.
 
 ## Decision
 
