@@ -41,9 +41,9 @@ def close(a, b):
 
 def assert_segments(actual, expected):
     assert len(actual) == len(expected), actual
-    for seg_a, seg_e in zip(actual, expected):
+    for seg_a, seg_e in zip(actual, expected, strict=True):
         assert len(seg_a) == len(seg_e), seg_a
-        for (ka, sa, ha, fa), (ke, se, he, fe) in zip(seg_a, seg_e):
+        for (ka, sa, ha, fa), (ke, se, he, fe) in zip(seg_a, seg_e, strict=True):
             assert (ka, sa) == (ke, se)
             assert close(ha, he) and close(fa, fe), (ka, ha, fa, he, fe)
 
