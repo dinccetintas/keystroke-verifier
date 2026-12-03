@@ -1,4 +1,4 @@
-"""Decision 002 rule: is one arm really better than another on development cross-validation?
+"""Decision 002 rule: decide whether one arm is really better than another on dev-CV.
 
 Inputs are per-fold metric tables (``evaluate`` output with ``repeat`` and ``half`` columns),
 one per arm, covering the same 10 folds. The primary metric is pooled AUC averaged over
