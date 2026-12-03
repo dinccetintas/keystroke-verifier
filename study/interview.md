@@ -50,3 +50,50 @@ Her soru için: senin ilk cevabın, eksik kalan nokta, ve mülakatta verilecek t
   kişileri testteki sahtecilerin kendisi; onlarla normalize edersem ölçeği beni sınavda deneyecek
   kişilere göre ayarlamış olurum. Brief de açıkça yasaklıyor. Kohort dev kişilerinden gelir; dev-CV'de
   yalnızca eğitim yarısından." Ayrıntı: `wiki/03-skor-normalizasyonu.md`.
+
+## Gün 1 — Ölçüm aleti (Bölüm B)
+
+İlk cevaplar anlat-geri oturumunda doldurulacak (Gün 1 kapısının açık işi).
+
+### S6. Eval kişilerine erken bakmadığını nasıl kanıtlarsın?
+
+- **İlk cevabın:** _henüz sorulmadı._
+- **Toparlanmış:** "Kural kodda: yükleyici varsayılan olarak yalnızca 34 dev kişisini döndürüyor; eval
+  kişileri ancak dondurma kaydı `pre-eval-freeze` etiketli commit'te varsa açılıyor (Karar 004). CV
+  bölmesi okunurken tam olarak dev kişilerini kapsadığı denetleniyor. Bağımsız bir denetçi yalnızca kodu
+  görerek eval'den sayı üreten bir yol aramadı-buldu değil, bulamadı; bulduğu üç zayıflığı kapattım. Git
+  geçmişinde dondurma kaydı eval sayılarından önce görünüyor."
+- **Tuzak:** Şema kontrolü eval satırlarına da bakıyor (satır sayısı, eksik değer). Hiçbir istatistik
+  üretmiyor; bunu saklamadan söyle.
+
+### S7. Baseline'ın doğru yazıldığını nereden biliyorsun?
+
+- **İlk cevabın:** _henüz sorulmadı._
+- **Toparlanmış:** "Yazarların kendi protokolünü ve R betiğini Python'a taşıyıp 34 dev kişisinde koştum:
+  scaled Manhattan 0,091, yayınlanan 0,096; dört dedektörün sıralaması yayınlananla aynı. Sonucu görmeden
+  önce [0,06; 0,13] bandını yazmıştım (P1)."
+- **Tuzak:** Neden 0,096'nın tam aynısı değil? 51 değil 34 kişi, sahte havuzu 50 değil 33; fark 0,4
+  standart hata.
+
+### S8. "Bu model 0,006 AUC daha iyi." Gerçek mi?
+
+- **İlk cevabın:** _henüz sorulmadı._
+- **Toparlanmış:** "Kararım hayır, sonuçsuz. İki eşit modeli karşılaştıran bir A/A testiyle şansla
+  görülen farkı ölçtüm: k ortalamasında pooled AUC farkının sd'si 0,003. Kuralı model yokken yazdım:
+  fark > 0,008 ve 10 fold'un en az 8'inde pozitif (Karar 002)."
+- **Tuzak:** "10 fold'un 10'unda kazandı" tek başına yetmez: fold'lar aynı 34 kişiyi paylaşıyor; A/A'da
+  eşit iki model FPR@TPR95'te 10/10 aynı yönde ayrıştı. Ayrıntı: `wiki/05-gurultu-tabani.md`.
+
+### S9. Bootstrap'te neden satırları değil kişileri yeniden örnekledin?
+
+- **İlk cevabın:** _henüz sorulmadı._
+- **Toparlanmış:** "Bir kişinin 840 satırı aynı şablonu ve aynı yazanı paylaşıyor, bağımsız değil.
+  Bizim verimizde satır bazlı aralık kişi bloklu olandan 7,7 kat dar çıktı; yanlış güven verirdi."
+
+### S10. Önceden yazdığın bir tahmin tutmadı mı?
+
+- **İlk cevabın:** _henüz sorulmadı._
+- **Toparlanmış:** "P5: pooled AUC'nin kişi bazlı ortalamadan düşük olacağını tahmin ettim; k=10'da tuttu,
+  k=200'de tutmadı. Ama eşik gerektiren metriklerde pooled açıkça kötü (FNR@TNR99 0,71'e 0,48). Öğrendiğim:
+  tek global eşiğin bedeli AUC'de değil çalışma noktalarında görünüyor. Bu yüzden Karar 002'de EER ve
+  FNR@TNR99'u korkuluk yaptım."
