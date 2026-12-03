@@ -29,11 +29,11 @@ yaradığının tek kanıtı, eğitimde hiç görülmemiş CMU val kişilerindek
 
 ## Kullanıcı kapıları (bu sırayla; her biri onay ister)
 
-1. **Bu plan.** Onaysız kod yok.
-2. **Veri seti seçimi.** `docs/dataset_survey.md` (alt-ajan yazıyor) okunur, setleri sen seçersin →
+1. **Bu plan.** ✅ Onaylandı (2026-12-03).
+2. **Veri seti seçimi.** ✅ Karar 005 (kabul, iki bağımsız eleştiriden sonra): Aalto 136M (masaüstü + laptop) + CA-159; KeyRecs Part 1 değil, gerekirse Faz 2'de ayrı karar. Flight = UD. →
    Karar 005. Seçim C3'ten itibaren her şeyi belirler.
 3. **Temsil ve edge-case kuralları** (C2 sonunda) → Karar 006. Kural kodlanmadan önce onaylanır.
-4. **Yeni bağımlılıklar:** `hypothesis` (yalnızca dev grubu) ve `torch` CPU (C12; Faz 2'de zaten gerekecekti). Gerekçe: gidiş-dönüş ve değişmezlik
+4. **Yeni bağımlılıklar:** `hypothesis` (yalnızca dev grubu) (`torch` Faz 2'ye kaldı: pencereleme ve maliyet ölçümü eleştiri sonrası Faz 2'ye taşındı). Gerekçe: gidiş-dönüş ve değişmezlik
    özelliklerini elle seçilmiş birkaç örnek yerine üretilmiş binlerce örnekte sınamak.
 
 ## Adımlar
@@ -50,9 +50,7 @@ yaradığının tek kanıtı, eğitimde hiç görülmemiş CMU val kişilerindek
 | C8 | `scripts/parse_external.py` + sayaç raporu | Seçilen kullanıcıları parse eder; her kural kaç kez tetiklendi; süre ve disk | Data card'ların girdisi; maliyet ölçümü (aşağıda) |
 | C9 | `docs/data_cards/<set>.md`, README "Data" bölümü | Kullanılan her set için bir sayfa (brief'in alanları: kullanıcı/deneme sayısı, cihaz, metin türü, saat çözünürlüğü, filtreler ve nedeni, CMU'dan farkı); README'de beş edge-case kuralı. CMU kartının istatistikleri yalnızca dev kişilerinden | Kartlardaki her sayı C8 raporundan ya da kaynaktan; elle yazılmış sayı yok |
 | C10 | `src/keystroke/data/external_split.py` + `configs/<set>_split.json` | **(Faz 2'den öne çekildi)** Dış set kişileri seed'li olarak eğitim / doğrulama kişilerine ayrılır; liste commit'lenir | Kişi-ayrık (kesişim boş), aynı seed aynı liste, CMU kişileriyle hiç karışmaz |
-| C11 | `src/keystroke/data/windows.py` | **(Faz 2'den öne çekildi)** Tuş vuruşu dizisini CMU şifresi boyunda (~11 tuş) pencerelere böler; Return ve değiştirici kuralları parser'la aynı | Pencere uzunluğu, adım, dizinin sonu; CMU denemesi tek pencere olarak aynen geçer |
-| C12 | `scripts/measure_cost.py` | **(Faz 2'den öne çekildi)** Geçici küçük bir dizi modeliyle (commit edilir ama "model" değildir) 1.000 kişilik alt kümede epoch süresi → kullanıcı sayısı seçimi | Ölçüm tabloya; seçilen sayı ve gerekçe Karar 005'e eklenir |
-| C13 | Kapı | Bağımsız kod gözden geçiren alt-ajan (yalnızca kod + brief Part 1) ve brief Part 1 maddelerinin tek tek kontrolü | Bulgular journal'a; düzeltmeler commit'li |
+| C11 | Kapı | Bağımsız kod gözden geçiren alt-ajan (yalnızca kod + brief Part 1) ve brief Part 1 maddelerinin tek tek kontrolü | Bulgular journal'a; düzeltmeler commit'li |
 
 ## Edge-case'ler: seçenekler ve önerim (Karar 006'da kesinleşir)
 
@@ -76,16 +74,14 @@ negatif UD olarak görünür. Faz 0 bulgusu (31 özelliğin 21'i bağımsız) bu
 - P8: Eşleşmeyen basış/bırakma kayıp oranı tuş vuruşlarının %1'inin altında; üstündeyse eşleme kuralı
   gözden geçirilir, eşik gevşetilmez.
 
-## Maliyet: kaç dış kullanıcı?
+## Kaç dış kullanıcı parse edilir?
 
-Kullanıcı sayısı **bugün seçilir** (kullanıcı kararıyla eğitim verisinin hazırlığı Faz 1'e alındı). Önce parse
-ve disk maliyeti (C8: 1.000 kullanıcılık seed'li alt küme → kullanıcı başı süre ve bayt), sonra eğitim
-maliyeti (C12: aynı alt kümede epoch süresi). Hedef: tek dev-CV fold'u ön-eğitimiyle birlikte CPU'da
-~30 dakikayı aşmayacak en büyük kullanıcı sayısı (genel plandaki Colab eşiği). Seçilen ID listesi
-seed'li ve commit'li olur (`configs/`), ham veri ve parse çıktısı commit edilmez.
+Bugün yalnızca **parse ve disk maliyeti** ölçülür (C8: 1.000 kullanıcılık seed'li alt küme). Buna göre
+seed'li bir Aalto alt kümesi parse edilir; ID listesi commit'lenir. Eğitimde kaç kişi kullanılacağı ve
+pencere boyu Faz 2'de seçilir (Karar 005, eleştiri sonrası). CA-159'un tamamı parse edilir (159 kişi).
 
-Ortam: disk ~60 GB boş, 4 çekirdek, 15 GB RAM. Aalto zip'i (~1,57 GB) tamamı açılmaz; yalnızca
-seçilen kullanıcıların dosyaları çıkarılır.
+Ortam: disk ~60 GB boş, 4 çekirdek, 15 GB RAM. Aalto zip'i (~1,57 GB) tamamı açılmaz; dosyalar zip'ten
+doğrudan okunur.
 
 ## Kararlar ve hafıza
 

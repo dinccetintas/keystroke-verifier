@@ -81,6 +81,12 @@ flight)` exactly as CMU's do. Similarity to CMU: highest of all candidates (10-k
 two sessions). Verdict: usable-with-caveats (conflicts with the brief's raw-event criterion; needs the user's
 decision).
 
+*Correction after review (2026-12-03), verified on the first 800 kB of `fixed-text.csv`, 25,092 key pairs, no
+exception:* the pair labels are permuted relative to the standard definitions (D = press, U = release, first letter
+on key a, second on key b). The column labelled `DU` holds UD (release a to press b), `UU` holds DD, `DD` holds UU,
+and `UD` holds DU. Conversion must use the identities, not the labels. Some rows break them (8 negative true-DU
+values; the reviewer also found two values of about 2.16e6 s). Decision 005: KeyRecs is not Part 1 data.
+
 **GREYC-Web** — backup page https://www.labri.fr/perso/rgiot/resources/webgreycdb/ (official site gone); Giot,
 El-Abed, Rosenberger, IIHMSP 2012, arXiv:1207.0784. Page [V]: 118 users, 9,087 genuine, 10,043 impostor, 9,346 imposed
 samples; per sample `p_raw_press.txt` / `p_raw_release.txt` (key code, timestamp) for login and password; user files

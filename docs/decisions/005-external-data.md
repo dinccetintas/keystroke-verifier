@@ -1,29 +1,35 @@
-# 005 — Which external keystroke data to acquire and train on
+# 005 — Which external keystroke data to acquire, and how it may be used
 
 - **Date:** 2026-12-03
-- **Status:** proposed (under independent review)
+- **Status:** accepted (2026-12-03), after two independent reviews
 - **Phase:** data
 
 ## Question
 
 CMU has 34 development identities, too few to learn an embedding that generalises to new people.
-Which public datasets do we acquire (brief Part 1) and which do we let into training (Part 2), and
-how will we know whether each one helps on the target task rather than on its own task?
+Which public datasets do we acquire and parse (brief Part 1), and what are they allowed to be used for
+later (Part 2 training, Part 3 cohorts and background sets)?
 
 ## Target domain (verified at https://www.cs.cmu.edu/~keystroke/, 2026-12-03)
 
-Laptop running Windows XP in a lab; one fixed password `.tie5Roanl` + Return; 400 repetitions over
-8 sessions at least one day apart; external reference timer (±200 µs); timings given as H, DD, UD.
-The referee for every data decision is CMU development cross-validation (decision 001/002): unseen
-development subjects in the validation half. Results on an external set's own users are diagnostic
-only.
+A laptop running Windows XP. One fixed password, `.tie5Roanl` + Return. 400 repetitions over 8 sessions,
+with sessions at least one day apart. An external reference timer accurate to ±200 µs. Testing is across
+sessions: enrol on sessions 1–4, test on 5–8. The referee for every data decision is CMU development
+cross-validation (decisions 001 and 002). Results on an external set's own users are diagnostic only.
 
 ## Decision frame
 
-A source is judged on five questions (plan `study/plans/part1-data.md`): Q1 raw press/release/key
-available; Q2 adds distinct identities; Q3 similarity to the target (device, text type, repetition,
-sessions, clock); Q4 scripted download, licence, checksum; Q5 testable effect on CMU dev-CV. The core
-trade-off is **similarity to the target versus number of identities**.
+A source is judged on five questions:
+
+1. **Raw events:** does it record press time, release time and key label?
+2. **Identities:** does it add distinct people?
+3. **Similarity:** is it close to the target in device, text type, repetition, number of sessions and clock?
+4. **Reproducibility:** can a script download it, under a usable licence, with a checksum we record?
+5. **Testability:** can we measure its effect on CMU dev-CV?
+
+The core trade-off is **similarity to the target against number of identities**. A second axis matters
+for this target: **more than one session per person**. The test is across sessions, and only positives
+taken from different sessions can teach an encoder to ignore day-to-day drift.
 
 ## Options considered
 
@@ -31,45 +37,48 @@ Evidence for every row: `docs/dataset_survey.md`.
 
 | Option | For | Against |
 | --- | --- | --- |
-| A Aalto 136M only | The brief's starting point; raw events; ~10^5 identities; physical keyboards after filtering | Transcribed sentences, one session per person, 10–15 ms browser clock: large domain gap |
-| B Aalto + KeyRecs fixed-text | KeyRecs is the closest match to the target (random 10-key password, 200 reps, 2 sessions, 99 people, CC BY 4.0, 5.7 MB); converts to `(key, hold, flight)` through the same path as CMU rows | The brief names KeyRecs as not qualifying for Part 1 (precomputed features only); own devices via a web page; clock resolution not stated; no Return key |
-| C Aalto + CA-159 | Second raw-event source; 5 sessions per person (drift) | No paper; one more reader to write; transcribed paragraphs, so the same gap as Aalto |
-| D Aalto + KeyRecs + CA-159 | Most data | Most work; CA-159 answers no question the other two do not |
-| E GREYC-Web | Short repeated strings with raw events | No licence statement; contains logins/names (PII) |
+| Aalto 136M (desktop) | The brief's starting point. Raw events. About 10^5 identities. Physical keyboards after filtering. | Transcribed sentences. One session per person. Browser clock with 10–15 ms precision. |
+| CA-159 (Zenodo 20635546) | Raw events. 159 people × 5 sessions: the only cheap raw-event source with several sessions per person. A second raw format to test the parser on. CC BY 4.0, 12.6 MB. | No accompanying paper. Transcribed paragraphs. Browser clock. A few mobile sessions. |
+| KeyRecs fixed-text | Closest task to the target: a random 10-key password, 200 repetitions, 99 people. | The brief names it as not qualifying for Part 1. Column labels are permuted relative to the standard definitions (verified: 25,092 pairs, no exception). Own devices. The time between its two sessions is not stated. |
+| GREYC-Web | Short strings typed repeatedly, with raw events. | No licence statement. Files contain logins and names (personal data). |
 
-## Proposal
+## Decision
 
-**Option B.**
+- **Part 1 sources: Aalto 136M (desktop) and CA-159.** Each gets a scripted download that records a SHA-256,
+  is parsed into the common representation, and gets a data card.
+- **Device filter.** Physical keyboards only. Aalto: KEYBOARD_TYPE `full` or `laptop`. CA-159: sessions whose
+  platform is a phone or tablet are dropped. The target device is a physical keyboard; touch typing is a
+  different motor task.
+- **Common representation:** per keystroke `(key, hold, flight)`, where flight = UD (release of the previous
+  key to press of this key). The brief defines overlap as "negative flight time", which only UD can express.
+  DD = hold(previous) + UD, so DD is recoverable without loss.
+- **"With / without Part 1 data"** in the report means Aalto + CA-159.
+- **KeyRecs is not Part 1 data.** If it is used at all, that is a separate Part 2 decision:
+  - training only;
+  - never a normalisation cohort or background set, because the brief's rule allows only development subjects
+    or Part 1 data there;
+  - labels corrected first;
+  - reported as its own arm, outside the headline.
 
-- **Aalto 136M (desktop)** satisfies Part 1: raw events, scripted download with SHA-256, parser with the
-  five edge cases. Keyboard filter: `full` + `laptop`; touch and small keyboards dropped (wrong device
-  for the target).
-- **KeyRecs fixed-text** enters as a separate, clearly labelled *feature-level, target-like* source. Reading
-  of the brief: it "does not qualify" for Part 1 because it cannot demonstrate raw-event parsing; the brief
-  does not forbid it as training data. CMU itself is distributed in the same precomputed form. The report
-  states this as a deliberate deviation.
-- **CA-159** is documented as found and not used; it can be added later if a question needs it.
+  The user may ask the brief's authors whether it is acceptable.
+- **Found, not used:** every other candidate, with its reason, stays in the survey.
 
-Domain-gap reduction done in Part 1: physical keyboards only; one representation `(key, hold, UD)` for
-all sources; Aalto sentences cut into ~11-keystroke windows; clock resolution recorded per data card.
+What we gave up: the most target-like source (KeyRecs) does not enter the headline comparison.
 
-## Hypothesis and prediction (written before the experiment)
+## Hypotheses for Part 2 (written now, tested there)
 
-Tested in Part 2 with four arms on CMU dev-CV, same encoder and budget: no external data / KeyRecs /
-Aalto / both. Decision 002 decides what counts as a real difference.
+- H7: Aalto helps CMU dev-CV only after pre-training followed by fine-tuning on the CMU training half. The
+  fine-tuning schedule is the same in every arm.
+- H8: Positives from different sessions (CA-159) help more per identity than positives from a single session
+  (Aalto). This is tested against an identity-matched Aalto subset.
+- An arm is dropped only on CMU dev-CV evidence (decision 002 rule, after seed noise is measured).
 
-- H7: KeyRecs gives the larger gain per identity (target-like task).
-- H8: Aalto helps only with windowing and fine-tuning on CMU development data; without fine-tuning it
-  may not beat the no-external arm.
-- A negative result for an arm is kept and reported; an arm is dropped only on CMU dev-CV evidence.
+## Risks and follow-ups (from the two reviews)
 
-## Experiment / Evidence / Contribution
-
-To be filled in Part 2.
-
-## Risks and follow-ups
-
-- An assessor may read the brief's KeyRecs sentence as a prohibition. Mitigation: results are reported
-  with and without KeyRecs; option to ask the brief's authors.
-- Device unknown in KeyRecs (own equipment); possible touch devices. Check demographics/metadata.
-- Clock-resolution mismatch (CMU ±0.2 ms vs ~1–15 ms) could become a source cue; measured in Part 2.
+- **Clock grid as a shortcut.** Some devices record on an 8 ms grid. Within one source, the grid can identify
+  a *person* (each person has their own device), not only the source. Part 2 snaps all sources, CMU included,
+  to a common grid with jitter. Part 1 records the grid per participant in the data cards.
+- **Length, Return key and editing keys as source cues.** Part 2 builds batches from one source at a time.
+  Positive pairs from Aalto come from different sentences.
+- **Window length** (about 11 keystrokes) is a Part 2 setting, not fixed here.
+- **Compute.** Pre-train once per arm, then fine-tune per fold.
