@@ -85,7 +85,33 @@ unchanged; the filter and the number it removes are logged.
 | Snap every source to a common 16 ms grid | Removes the cue completely | Blurs CMU's 0.1 ms timings for everyone to fix 3.3% of one source |
 | Do nothing; rely on a diagnostic | Simplest | Leaves the shortcut open |
 
-## 4. Window and input transform — open
+## 4. Window and input transform — experiment approved, prediction written before the run (2026-12-03)
+
+**Window: 10 keystrokes.** With Enter removed (item 2) a CMU attempt is 10 keystrokes: 10 holds and 9
+flights, the encoder's input. Evaluation is always on such attempts, so external windows are also 10
+consecutive keystrokes inside one segment; shorter segments are not used (median segment length:
+Aalto 15, CA-159 14).
+
+**Facts** (seconds; CMU development subjects, all parsed external data): CMU hold p50 0.086, p99 0.18,
+max 2.04; CMU flight p50 0.093, p99 0.94, max 25.9, 11.9% negative. External holds are masked above
+0.5 s and external flights split above 5 s by the parser; CMU values are never filtered (decision 006).
+
+**Options for the input transform** (applied identically to every source):
+- (b) **clip:** hold to [0, 0.5] s, flight to [−0.5, 5] s, the parser's thresholds;
+- (c) **clip + signed log:** (b), then `sign(x) · log(1 + |x| / τ)` with τ = 0.01 s, fixed in advance
+  (about the browser clock's stated precision; not tuned). Relative differences become equal: a 20%
+  slower key costs the same distance for fast and slow typists.
+- Raw seconds were rejected without a run: single values 280 times the median dominate a network.
+
+**Experiment:** the encoder's input without any learning. Each attempt's 19 values are transformed,
+standardised with the training half's mean and standard deviation (validation subjects never enter
+them), and scored with the primary scorer (item 1). Candidate (c), reference (b), decision 002 rule.
+This arm is also the **control row** for the encoder: from it to the encoder only learning changes.
+
+**Rule (written before the run):** (c) is used only if it is really better than (b); otherwise (b).
+
+**Prediction:** (c) slightly better than (b) but inconclusive. The control row beats the baseline at
+k = 10 and loses at k = 200: a per-subject scale is estimated well from 200 attempts, not from 10.
 
 ## 5. NaN mask — open
 
