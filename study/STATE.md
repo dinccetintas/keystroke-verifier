@@ -31,6 +31,18 @@ data card'lar, README "Data" bölümü, bağımsız kod incelemesi (C11). `main`
 ## Sıradaki adımlar: Faz 2, Embedding (`study/plan.md`)
 
 1. Faz 2 planı `study/plans/part2-embedding.md` önerilir, kullanıcı onaylar. Kod ondan sonra yazılır.
+   **Planın ilk adımı (önerildi, kullanıcı onayı bekliyor):** dış verinin faydasını ölçecek ön-kayıtlı deney
+   protokolü, sonuç görülmeden yazılır. Gerekçe: veri aşaması yalnızca doğruluğu kanıtlar; fayda ancak CMU
+   dev-CV'de ölçülür, ve sonradan kurulan deney veriyi kazandıracak biçimde kurulabilir. İçeriği:
+   - kollar: yalnızca CMU / +Aalto / +CA-159 / +ikisi;
+   - eşit bütçe: aynı mimari, adım sayısı ve ayar araması;
+   - doz-yanıt: 0 / 1k / 5k / 20k Aalto kişisi;
+   - negatif kontrol: kişi etiketleri karıştırılmış Aalto (kazanç kimlikten mi, genel ritimden mi?);
+   - kısayol testi: Enter ve saat ızgarası maskelenince kazanç kalıyor mu;
+   - seed gürültüsü ve Karar 002 eşiği; "dış veriyi ne zaman bırakırız" kuralı.
+   Erken uyarı: en küçük model tek fold'da yalnızca-CMU ve +Aalto ile (kanıt değil, yalnızca yön).
+   Gün 1 baseline'ı çıtadır (pooled AUC 0,854). Dış veri onu değiştiremez: başka kişilerden öğrenmez, Aalto'da
+   `.tie5Roanl` yazan da yok.
 2. Faz 2'nin açacağı kararlar:
    - pencere uzunluğu ve model girdisi dönüşümü (log/clip);
    - NaN maskesini encoder nasıl okuyacak;
