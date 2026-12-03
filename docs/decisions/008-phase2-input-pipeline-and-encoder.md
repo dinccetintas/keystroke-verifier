@@ -85,7 +85,7 @@ unchanged; the filter and the number it removes are logged.
 | Snap every source to a common 16 ms grid | Removes the cue completely | Blurs CMU's 0.1 ms timings for everyone to fix 3.3% of one source |
 | Do nothing; rely on a diagnostic | Simplest | Leaves the shortcut open |
 
-## 4. Window and input transform — experiment approved, prediction written before the run (2026-12-03)
+## 4. Window and input transform — accepted by the pre-registered rule (2026-12-03): clip, no log
 
 **Window: 10 keystrokes.** With Enter removed (item 2) a CMU attempt is 10 keystrokes: 10 holds and 9
 flights, the encoder's input. Evaluation is always on such attempts, so external windows are also 10
@@ -112,6 +112,28 @@ This arm is also the **control row** for the encoder: from it to the encoder onl
 
 **Prediction:** (c) slightly better than (b) but inconclusive. The control row beats the baseline at
 k = 10 and loses at k = 200: a per-subject scale is estimated well from 200 attempts, not from 10.
+
+**Evidence** (`docs/experiments.md`, entry "transform", commit `07a9614`), pooled AUC, 10-fold mean:
+
+| Arm | k = 10 | k = 200 | Mean over k |
+| --- | --- | --- | --- |
+| Baseline (31 raw features, scaled Manhattan) | 0.7924 | 0.9150 | 0.8537 |
+| (b) clip, primary scorer (control row) | 0.8004 | 0.9262 | 0.8633 |
+| (c) clip + signed log, primary scorer | 0.7857 | 0.9373 | 0.8615 |
+
+- (c) − (b): −0.0018, positive in 4 of 10 folds: **inconclusive**. The two sizes pull apart: log
+  loses 0.015 at k = 10 and gains 0.011 at k = 200.
+- Control row − baseline: +0.0096, positive in 8 of 10 folds: passes the rule, with FNR@TNR99 0.092
+  better. It is within 0.002 of the threshold, so by decision 002 the A/A test must be rerun with
+  more pairs before it is called real. Until then: **provisionally real**.
+
+Predictions: the first half held (inconclusive). The second failed: the control row beats the
+baseline at both sizes, not only at k = 10.
+
+**Decision:** (b) clip, as the rule says. The control row (0.8633) is the bar an encoder must clear to
+show that learning helps; the baseline (0.854) stays the bar for the whole system. The step from the
+baseline to the control row changes several things at once (scorer, 19 inputs instead of 31,
+clipping, population standardisation), so it is not attributed to any one of them.
 
 ## 5. NaN mask — open
 

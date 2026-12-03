@@ -51,3 +51,20 @@ Mean width of the per-fold 95% subject-bootstrap interval (pooled, 1000 replicat
 - Pooled AUC, mean over k, all-features minus reduced: **+0.0031**, positive in 7 of 10 folds. Verdict: **inconclusive**.
 - Per k: k = 10: +0.0002 (mean per-fold paired 95% CI [-0.0158, +0.0142]); k = 200: +0.0060 (mean per-fold paired 95% CI [+0.0010, +0.0116]).
 - Guardrails (worsening, all-features minus reduced): eer -0.0007; fnr@tnr0.99 -0.0161.
+
+## transform — encoder inputs without learning: clip vs clip + signed log (2026-12-03, commit `07a9614`)
+
+- Command: `uv run python scripts/transform_ablation.py`. 19 inputs (10 holds, 9 flights, no Enter), standardised on the training half, primary scorer (decision 008).
+
+| arm | enroll_k | pooled AUC | pooled EER | pooled FNR@TNR99 |
+| --- | --- | --- | --- | --- |
+| baseline | 10 | 0.7924 (0.0201) | 0.2831 (0.0173) | 0.9653 (0.0190) |
+| baseline | 200 | 0.9150 (0.0125) | 0.1564 (0.0118) | 0.7105 (0.0542) |
+| clip | 10 | 0.8004 (0.0275) | 0.2869 (0.0241) | 0.8311 (0.0365) |
+| clip | 200 | 0.9262 (0.0127) | 0.1549 (0.0180) | 0.6605 (0.0980) |
+| clip+log | 10 | 0.7857 (0.0284) | 0.3008 (0.0275) | 0.8191 (0.0264) |
+| clip+log | 200 | 0.9373 (0.0148) | 0.1388 (0.0177) | 0.6596 (0.1523) |
+
+- clip+log minus clip (the decision): **-0.0018** pooled AUC (mean over k), positive in 4 of 10 folds, **inconclusive** (k = 10: -0.0148, k = 200: +0.0111; guardrail worsening: eer -0.0011, fnr@tnr0.99 -0.0065).
+- clip minus baseline: **+0.0096** pooled AUC (mean over k), positive in 8 of 10 folds, **real** (k = 10: +0.0081, k = 200: +0.0111; guardrail worsening: eer +0.0011, fnr@tnr0.99 -0.0921).
+- clip+log minus baseline: **+0.0078** pooled AUC (mean over k), positive in 6 of 10 folds, **inconclusive** (k = 10: -0.0067, k = 200: +0.0223; guardrail worsening: eer +0.0000, fnr@tnr0.99 -0.0985).
