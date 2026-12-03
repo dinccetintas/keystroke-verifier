@@ -1,11 +1,14 @@
 # Targets are added as the pipeline grows; every target listed here works.
-.PHONY: setup data test lint dev-baseline submission
+.PHONY: setup data data-external test lint dev-baseline submission
 
 setup:  ## create the locked environment
 	uv sync
 
 data:  ## download the CMU benchmark file and verify its published MD5
-	uv run python -m keystroke.data.download
+	uv run python -m keystroke.data.download cmu
+
+data-external:  ## download Aalto 136M (1.6 GB) and CA-159 (decision 005) and verify their checksums
+	uv run python -m keystroke.data.download aalto ca159
 
 test:  ## run the test suite
 	uv run pytest -q

@@ -1,18 +1,25 @@
-"""Download the CMU keystroke benchmark file and gate it on its published checksum.
+"""Download the keystroke datasets and gate each file on a known checksum.
 
-The CMU benchmark page publishes an MD5 for the CSV. A file that does not match it is
-never used: a fresh download is discarded, and a mismatching file already on disk is
-reported rather than overwritten, because it means someone or something changed it.
-For every accepted file we also record a SHA-256 in ``data/checksums.sha256``
-(``sha256sum`` format), which is what the repository commits instead of the data.
+Three sources (decision 005): the CMU benchmark CSV, the Aalto 136M zip and the CA-159
+zip from Zenodo. Each has an expected digest in ``SOURCES`` and the place it comes from:
+CMU and Zenodo publish an MD5; Aalto publishes none, so its SHA-256 was pinned at the
+first download and any later download must reproduce it.
 
-Run as ``python -m keystroke.data.download``.
+A file that does not match is never used: a fresh download is discarded, and a
+mismatching file already on disk is reported rather than overwritten, because it means
+someone or something changed it. For every accepted file a SHA-256 is recorded in
+``data/checksums.sha256`` (``sha256sum`` format), which the repository commits instead
+of the data.
+
+Run as ``python -m keystroke.data.download [cmu] [aalto] [ca159]`` (default: cmu).
 """
 
+import argparse
 import hashlib
 import shutil
 import urllib.request
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 from keystroke.paths import REPO_ROOT
@@ -23,6 +30,45 @@ CMU_MD5 = "470235f96568f28f9ea0da62234ec857"  # published on https://www.cs.cmu.
 DATA_ROOT = REPO_ROOT / "data"
 CMU_PATH = DATA_ROOT / "raw" / "cmu" / "DSL-StrongPasswordData.csv"
 CHECKSUM_FILE = DATA_ROOT / "checksums.sha256"
+
+
+@dataclass(frozen=True)
+class Source:
+    """One downloadable file and the digest it must have."""
+
+    url: str
+    target: Path
+    algorithm: str  # "md5" or "sha256"
+    digest: str
+    digest_origin: str
+
+
+SOURCES = {
+    "cmu": Source(
+        url=CMU_URL,
+        target=CMU_PATH,
+        algorithm="md5",
+        digest=CMU_MD5,
+        digest_origin="published on https://www.cs.cmu.edu/~keystroke/",
+    ),
+    "aalto": Source(
+        url="https://userinterfaces.aalto.fi/136Mkeystrokes/data/Keystrokes.zip",
+        target=DATA_ROOT / "raw" / "aalto" / "Keystrokes.zip",
+        algorithm="sha256",
+        digest="5fb217e0e1273017a6789c5c7ebcc00eed624f2f6426c284da2077a88e270420",
+        digest_origin=(
+            "no published checksum; pinned at the first download on 2026-12-03 "
+            "(1,572,785,433 bytes, equal to the server's Content-Length)"
+        ),
+    ),
+    "ca159": Source(
+        url="https://zenodo.org/records/20635546/files/dataset.zip?download=1",
+        target=DATA_ROOT / "raw" / "ca159" / "dataset.zip",
+        algorithm="md5",
+        digest="b75d68b0ffd8035ec8ca4218a14e0111",
+        digest_origin="published in Zenodo record 20635546 (API field files[].checksum)",
+    ),
+}
 
 Fetch = Callable[[str, Path], None]
 
@@ -66,26 +112,29 @@ def record_sha256(checksum_file: Path, path: Path, root: Path) -> None:
 def download_verified(
     url: str,
     target: Path,
-    expected_md5: str,
+    expected: str,
     checksum_file: Path,
     root: Path,
     fetch: Fetch = fetch_url,
+    algorithm: str = "md5",
 ) -> Path:
-    """Make sure ``target`` holds the file whose MD5 is ``expected_md5``, and return it.
+    """Make sure ``target`` holds the file whose ``algorithm`` digest is ``expected``.
+
+    Returns ``target``.
 
     If ``target`` exists it is checked and never re-fetched. Otherwise the file is fetched
     to a temporary name next to ``target`` and only moved into place once it matches, so
     an interrupted or corrupted download never sits at the real path.
 
     Raises:
-        ChecksumError: the existing file or the fresh download has the wrong MD5.
+        ChecksumError: the existing file or the fresh download has the wrong digest.
 
     """
     if target.exists():
-        actual = file_digest(target, "md5")
-        if actual != expected_md5:
+        actual = file_digest(target, algorithm)
+        if actual != expected:
             raise ChecksumError(
-                f"{target} exists but its MD5 is {actual}, expected {expected_md5}. "
+                f"{target} exists but its {algorithm.upper()} is {actual}, expected {expected}. "
                 "Inspect it, delete it and run the download again."
             )
     else:
@@ -93,10 +142,10 @@ def download_verified(
         partial = target.with_name(target.name + ".partial")
         try:
             fetch(url, partial)
-            actual = file_digest(partial, "md5")
-            if actual != expected_md5:
+            actual = file_digest(partial, algorithm)
+            if actual != expected:
                 raise ChecksumError(
-                    f"Download from {url} has MD5 {actual}, expected {expected_md5}."
+                    f"Download from {url} has {algorithm.upper()} {actual}, expected {expected}."
                 )
             partial.replace(target)
         finally:
@@ -105,10 +154,21 @@ def download_verified(
     return target
 
 
-def main() -> None:
-    """Download the CMU file into ``data/raw/cmu/`` and record its SHA-256."""
-    path = download_verified(CMU_URL, CMU_PATH, CMU_MD5, CHECKSUM_FILE, DATA_ROOT)
-    print(f"OK {path} (MD5 {CMU_MD5})")
+def main(argv: list[str] | None = None) -> None:
+    """Download the named sources into ``data/raw/`` and record their SHA-256."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("sources", nargs="*", choices=sorted(SOURCES), default=["cmu"])
+    for name in parser.parse_args(argv).sources:
+        source = SOURCES[name]
+        path = download_verified(
+            source.url,
+            source.target,
+            source.digest,
+            CHECKSUM_FILE,
+            DATA_ROOT,
+            algorithm=source.algorithm,
+        )
+        print(f"OK {name}: {path} ({source.algorithm.upper()} {source.digest})")
 
 
 if __name__ == "__main__":
