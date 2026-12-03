@@ -1,72 +1,94 @@
 # 006 — Common keystroke representation and parser rules
 
 - **Date:** 2026-12-03
-- **Status:** proposed
+- **Status:** proposed, revised after two independent reviews (one blind, one adversarial)
 - **Phase:** data
 
 ## Question
 
 How do raw key events from different sources (CMU rows, Aalto paired rows, CA-159 event streams) become one
-sequence that a single encoder can read? And what does the parser do with each of the brief's five messy
-cases?
+sequence that a single encoder can read? What does the parser do with each of the brief's five messy cases?
 
 ## Representation
 
-A **segment** is an ordered list of keystrokes `(key, hold, flight)`, in seconds:
+A **segment** is an ordered list of keystrokes. Each keystroke has five fields; times are in seconds:
 
-- `hold` = release − press;
-- `flight` = press − release of the previous keystroke in the segment (UD). It can be negative (overlap).
-  It is NaN for the first keystroke of a segment.
-- DD is recovered as `hold(previous) + flight`.
+- `key` — the physical key, case-folded. Printable characters are lower case (`R` → `r`, `!` → `1`); named keys
+  use browser `KeyboardEvent.key` names (`Space`, `Enter`, …); `UNK` if unknown.
+- `shifted` — 1 if Shift, CapsLock or AltGraph was active when the key went down.
+- `hold` — release − press.
+- `flight` — press − release of the previous keystroke in the segment (UD). It can be negative (overlap).
+- `t_press` — the press time, kept for ordering and for DD = hold(previous) + flight.
 
-Keystrokes are ordered by press time. A source unit is a CMU attempt, an Aalto sentence or a CA-159 session.
-A unit becomes one or more segments: a rule that removes a keystroke or rejects a pause splits the unit there,
-so **no flight is ever computed across a gap we cannot trust**.
+`hold` and `flight` may be **NaN**: a timing we cannot trust is masked, not invented. The same mechanism carries
+the Part 2 robustness test, where timings are dropped inside CMU evaluation attempts; each attempt must still
+give exactly one score, so that test cannot split attempts. The first keystroke of a segment has flight NaN.
 
-**Key labels** use one vocabulary for all sources: printable characters as typed (case kept), and named keys
-with the browser `KeyboardEvent.key` names (`Space`, `Enter`, `Backspace`, `Tab`, `Delete`, `ArrowLeft`…).
-CMU keys map as `period → .`, `five → 5`, `Shift.r → R`, `Return → Enter`. A label that cannot be determined
-becomes `UNK`.
+A source unit (a CMU attempt, an Aalto sentence, a CA-159 session) becomes one or more segments. The rule
+splits a unit only where the typing itself was interrupted: a pause, an edit, a shortcut, a mouse click or an
+unreadable row. **No flight is ever computed across an interruption.**
 
-## Rules for the five cases
+Why case-folded keys plus a flag: Aalto keycodes carry no case (`W` and `w` are both 87). Without the flag,
+participants whose labels come only from keycodes would look lower-case-only, which is a group cue an encoder
+could learn.
 
-| Case | Rule | Evidence or reason |
+## Rules
+
+Processing order: read rows → decide key identity → remove modifiers and set `shifted` → pair presses and
+releases → order by press time → mask, then split.
+
+| Case | Rule | Evidence (CMU: development subjects only; Aalto: 1,170–1,200 sampled participants; CA-159: all sessions) |
 | --- | --- | --- |
-| Overlapping keys | Kept. Flight is negative. | Information about the typist; CMU dev has negative UD in up to 32% of attempts for one pair (`UD.a.n`). |
-| Modifiers (Shift, Control, Alt, AltGraph, Meta, CapsLock, NumLock) | Removed **without** splitting. The next key keeps its own times and its typed label (`R`). | Brief: CMU counts Shift as part of the `R` keystroke. CMU dev: the median of `H.Shift.r` (0.094 s) is in the range of the other keys (0.074–0.102 s), so the R keystroke's times are the `r` key's times. |
-| Press without release, release without press | Events are paired per key (letters case-folded, so press `M` matches release `m`). An unpaired event is removed and the unit is split there. A pair with release < press is treated as unpaired. | Never invent a timing. |
-| Auto-repeat and implausible timings | A second press of a key that is still down is an auto-repeat and is removed (without a split; the first press and the real release form the keystroke). A keystroke with hold > **0.5 s** is removed and the unit split. A flight > **5 s** splits the unit (it is a pause, not rhythm). | Thresholds: the smallest round value above the 99.99th percentile in CMU development data (hold 0.356 s, UD 4.83 s). Anything beyond what the target domain almost never shows is not typing rhythm. Development subjects only. |
-| Missing key labels | Recovered from the keycode where a source gives one (Aalto: JavaScript keyCode). Otherwise `UNK`; the timing is kept. | Timing stays valid without the label. Whether the encoder uses key identity is tested in Part 2. |
+| Overlapping keys | Kept, so flight is negative. Keystrokes are sorted by press time with a stable sort; ties keep file order. Never sort by `KEYSTROKE_ID`. | Negative UD: CMU 11.1% of cells, Aalto 20–24%, CA-159 10.3–10.6%. Aalto file order equals press order (0 inversions in 143,550 adjacent pairs), but `KEYSTROKE_ID` order does not (2,390 inversions). |
+| Shift, CapsLock, AltGraph | Removed without a split. They set `shifted` on the keys pressed while they are active (CapsLock toggles). The shifted key keeps its own times; the modifier's lead time goes into that key's flight. | CMU `H.Shift.r` median is 94 ms. That matches capital-letter holds (Aalto 104 ms), not Shift holds (Aalto 243 ms, CA-159 328 ms). `UD.five.Shift.r` is never negative (min 86 ms, median 301 ms), consistent with the Shift press sitting inside that flight. CapsLock: used by 82 of 159 CA-159 users. |
+| Control, Alt, Meta shortcuts | A key pressed while one of these is down is removed, and the segment is split. | Ctrl+V and Ctrl+Backspace are commands, not text (CA-159 169 Control events, Aalto 108 CTRL rows). |
+| Press without release, release without press | Pairing is per physical key, first in, first out, so `S`↓ pairs with `s`↑. A release with no press is dropped. A press with no release keeps its key; its hold and the next keystroke's flight become NaN. | Unpaired events are below 0.01% in both sources once modifiers are excluded. Modifier events are counted separately (Shift auto-repeat explains the CA-159 Shift press/release imbalance). |
+| Auto-repeat | A press of a key that is already down is ignored. The keystroke runs from the first press to the release, so its hold is long and the next rule masks it. | CA-159: about 2.9% of presses, 99.6% on arrows, Backspace, Delete and modifiers. They start ≥ 534 ms after the first press (5th percentile), then repeat every ~30 ms. Aalto shows no repeat signature. |
+| Implausible hold | hold > **0.5 s** → hold = NaN. The keystroke stays, with no split. | 0.5 s is just below the measured auto-repeat onset. Long Aalto holds are mostly lost key-ups: 161 of 169 holds over 1 s have three or more other keys pressed inside them. Masking avoids planting fake values. External p99.99: Aalto 0.42 s, CA-159 0.45 s. |
+| Implausible flight (pause) | flight > **5 s** → split. | A pause is not rhythm. External p99.99: Aalto 4.2 s, CA-159 4.4 s. The split affects 0.02–0.06% of flights. |
+| Editing and navigation keys (Backspace, Delete, arrows, Home/End, Esc, F-keys…) | Removed, and the segment split. The keystroke just before a Backspace (the typo) is also removed. | CMU attempts are error-free (typos were retyped). Backspace is 4.8% of Aalto rows and 7.9% of CA-159 events. Clean runs remain long: in Aalto, 89% of content keys sit in runs of 11 or more. |
+| Missing or wrong key labels | **Aalto:** key identity comes from KEYCODE (JavaScript keyCode; Firefox codes 59/61/173 map like 186/187/189). LETTER is not used for identity. **CA-159:** `Unidentified` → `UNK`, timing kept. Unknown codes → `UNK`. | Aalto LETTER disagrees with KEYCODE in 0.39–0.48% of a–z rows: mismatches at rollover look like labels shifted from a neighbouring row. Some Shift rows (keycode 16) carry a letter label. LETTER is empty for about 10% of participants. `Unidentified` on desktop CA-159: 44 events. |
+| Unreadable rows | Aalto files are decoded as UTF-8 with a Latin-1 fallback. A line with the wrong number of fields, a non-integer time (e.g. `1.475109e+12`), or hold ≤ 0 is unusable: the keystroke is removed and the segment split. Exact duplicate rows are dropped. CA-159: only `.json` members are read. | About 0.75% of Aalto files are not UTF-8. The CA-159 zip contains a stray `.py` file, which is never executed. |
+| Device | Aalto: KEYBOARD_TYPE `full` or `laptop`, LAYOUT `qwerty` (as CMU). CA-159: platform/user agent must be desktop (not Android, Linux armv8, iPhone). Self-report is not trusted. | Aalto: 2.1% small/on-screen, 1.9% non-qwerty. CA-159: 20 mobile sessions from 4 users; one reports "laptop". |
+| CA-159 mouse clicks | A click during typing splits the segment. The `pauses` field is ignored (derived from keystrokes). | 517 clicks inside desktop typing spans (cursor repositioning). |
 
-Editing and navigation keys (Backspace, Delete, arrows) are kept as keystrokes with their labels. CMU has none,
-because typos were retyped. Part 2 decides whether windows may contain them.
+**Thresholds** come from the external data and from the measured auto-repeat onset, not from CMU. No dev-CV
+validation subject shapes them. They are constants in code, and changing them needs a new decision record.
 
-**CMU is never filtered.** The protocol scores every CMU attempt. CMU rows convert to one segment of 11
-keystrokes with no rule applied, and they must convert back to the same 31 features (round-trip test).
+**CMU** rows are never filtered or split. The protocol scores every attempt. A CMU row becomes one segment of
+11 keystrokes (`Shift.r` → key `r`, shifted 1; `Return` → `Enter`). It must convert back to the same 31 features
+(round trip). The same model-input transform applies to every source, so CMU outliers (dev max UD 25.9 s) are
+handled there. That transform (e.g. log or clip) is a Part 2 choice.
 
-Every rule increments a counter per source. The counts go to the data cards.
+**Known source cues for Part 2** (decision 005): Enter appears only in CMU; clock grids differ (CMU 0.1 ms;
+Aalto 1 ms for most participants, 8/16 ms for some; CA-159 1 ms). The data cards record them.
 
-## Hypothesis and prediction (written before parsing)
+Every rule increments a counter per source. The counts go into the data cards.
 
-- P6: the CMU round trip reproduces all 31 features within 1e-9 s.
-- P7: the external sources show a higher rate of negative flight than CMU development data, because they are
-  transcription of familiar words, not a random password.
-- P8: unpaired events are below 1% of keystrokes in each external source. If a source is above that, the pairing
-  rule is reviewed; the threshold is not loosened.
+## Hypotheses (P6–P8 written before parsing; reviewers' measurements noted)
+
+- P6: the CMU round trip reproduces all 31 features within 1e-9 s. (Reviewers: DD = H + UD holds to 8.9e-16.)
+- P7: negative flight is more frequent in the external sources than in CMU development data. Reviewers' samples
+  suggest it holds for Aalto (≈ 20% vs 11%) but not for CA-159 (≈ 10%). The full parse decides.
+- P8: unpaired events are below 1% of keystrokes per source. Likely true; the counters include modifier events
+  so the result is not flattered.
 
 ## Options considered
 
 | Option | For | Against |
 | --- | --- | --- |
 | Flight = DD | Always positive | Cannot express overlap, which is how the brief defines the case |
-| Flight = UD (chosen) | Expresses overlap; DD is recoverable | Negative values need care in models |
-| Fill unpaired events by imputation | Keeps more data | Invents timings the encoder would learn |
-| Drop whole units with any defect | Simplest | Discards most long Aalto and CA-159 units |
-| Split units at defects (chosen) | Keeps data and never bridges a bad gap | Produces short segments; Part 2 windows handle them |
+| Flight = UD (chosen) | Expresses overlap; DD recoverable | Negative values need care in models |
+| Split at every defect (first draft) | Simple | Cannot represent a dropped timing inside one CMU attempt (Part 2 robustness) |
+| NaN mask for bad timings, split only at interruptions (chosen) | One mechanism for messy data and the robustness test | The encoder must accept a mask |
+| Key labels from LETTER, keycode as fallback (first draft) | Keeps case | LETTER is wrong at rollover and missing for whole participants |
+| Physical key from keycode + `shifted` flag (chosen) | Same meaning in every source | Shifted punctuation collapses onto its base key |
+| Thresholds from CMU development percentiles (first draft) | Anchored on the target | Uses validation-fold subjects; a lab-password anchor for transcription typing |
+| Thresholds from external data and auto-repeat onset (chosen) | No leakage; tied to a physical mechanism | Less directly tied to the target |
 
 ## Risks and follow-ups
 
-- Thresholds come from a password-typing lab. Transcription typists may legitimately be slower. The counters
-  show how many keystrokes each rule removes. If a rule removes more than a few percent of a source, it is revisited
-  with a new decision, not silently changed.
-- Label vocabularies differ between sources (Aalto tokens, CA-159 `key` values). Mapping tables are tested.
+- Rules tuned on samples. The full parse reports every counter. A rule that removes more than a few percent
+  of a source is revisited with a new decision.
+- Editing keys and Enter remain source cues. Part 2 builds batches from one source at a time and decides whether
+  Enter is masked.

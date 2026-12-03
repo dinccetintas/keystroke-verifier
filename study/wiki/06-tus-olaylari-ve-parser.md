@@ -32,15 +32,21 @@ değil; hızlı yazanların imzası. CMU-dev'de `UD.a.n` denemelerin %32'sinde n
 - **Kirli veri sessizce modele girerse** encoder kişiyi değil hatayı öğrenir: ör. eşleşmemiş bir basış
   dakikalarca "basılı" görünür. Her kural bu yüzden yazılı, testli ve sayaçlı.
 
-## Beş kirli durum ve kuralımız (Karar 006)
+## Kirli durumlar ve kuralımız (Karar 006, iki eleştiriden sonra)
+
+İki ilke: **güvenilmeyen bir süre uydurulmaz, NaN ile maskelenir**; **yazma kesildiyse (duraklama,
+düzeltme, kısayol, fare tıklaması) dizi bölünür**, kesintinin üstünden flight hesaplanmaz.
 
 | Durum | Kural | Neden |
 | --- | --- | --- |
-| Örtüşen tuşlar | Korunur, flight negatif kalır; vuruşlar basış zamanına göre sıralanır | Bilgi taşıyor; CMU'da da var |
-| Shift gibi değiştiriciler | Ayrı vuruş sayılmaz, atılır; sonraki tuş kendi zamanını ve büyük harfli etiketini taşır | CMU `R`'yi tek vuruş sayıyor; dev'de `H.Shift.r` medyanı (0,094 s) öteki tuşlarla aynı, yani zaman `r` tuşuna ait |
-| Basışsız bırakış / bırakışsız basış | Eşi olmayan olay atılır, sayılır | Uydurma zaman encoder'a öğretilmemeli |
-| Auto-repeat, uç zamanlamalar | Bırakılmadan gelen tekrar basışlar atılır; çok uzun hold atılır; çok uzun flight diziyi böler | Tekrar basış insan ritmi değil; dakikalık duraklama yazış değil, ara |
-| Eksik tuş etiketi | Keycode'dan geri kazanılır; kazanılamazsa `UNK` | Zamanlama geçerli; tuş kimliğini kullanıp kullanmamak Faz 2'de ayrıca sınanır |
+| Örtüşen tuşlar | Korunur, flight negatif; basış zamanına göre sıralanır | Bilgi taşıyor; CMU'da da var |
+| Shift, CapsLock | Atılır, sonraki tuşa `shifted = 1` işaretlenir; tuş küçük harfe indirgenir (`R` → `r`) | CMU `R`'yi tek vuruş sayıyor; Aalto keycode'unda büyük/küçük harf ayrımı yok |
+| Ctrl/Alt kısayolları | Tuş atılır, dizi bölünür | Ctrl+V yazı değil komut |
+| Eşi olmayan basış / bırakış | Bırakışsız basış: tuş kalır, hold NaN; basışsız bırakış atılır | Zaman uydurulmaz |
+| Auto-repeat | Bırakılmadan gelen tekrar basışlar yok sayılır; uzun hold maskelenir | Tekrar ~0,5 s sonra başlıyor, insan ritmi değil |
+| Uç zamanlamalar | hold > 0,5 s → NaN; flight > 5 s → bölme | Uzun hold çoğunlukla kaybolmuş bırakış; uzun flight duraklama |
+| Düzeltme tuşları (Backspace, oklar) | Atılır, dizi bölünür; Backspace'ten önceki hatalı tuş da atılır | CMU denemeleri hatasız (hata olunca baştan yazılıyor) |
+| Eksik/yanlış etiket | Aalto'da tuş kimliği keycode'dan; tanınmayan `UNK` | Aalto'nun LETTER sütunu bazen komşu satırın harfini taşıyor |
 
 ## Sık karıştırılan
 
