@@ -30,3 +30,20 @@ olduğu gibi veriyoruz.
   Z-norm kişi bazlı AUC'yi değiştirmez, yalnızca pooled'ı.
 - **Sıradaki:** Bölüm B, yeni oturumda.
 - **Aktif süre:** _doldur_
+
+## 2026-12-03 — Gün 1 kapısı: bağımsız denetim
+
+- **Denetçi:** alt-ajan; yalnızca kod, brief, CLAUDE.md ve Karar 001 (bölüm 1-2) ile Karar 003'ün kararını
+  gördü; sonuç dosyalarını okumadı. Kendi koşusu: 74 test, lint temiz; `evaluate.py` brief'le bayt bayt
+  aynı (1791 bayt); veri MD5'i doğru; CV bölmesinde eval ID'si yok; dondurma kaydı hiç oluşmamış.
+- **Hüküm:** eval sızıntısı OK, protokol sadakati OK, dev-CV kuralları OK. İhlal yok; üç risk:
+  - R1 kilit yalnızca dosya varlığına bakıyordu (kural: commit + `pre-eval-freeze` etiketi) → **Karar 004**,
+    `freeze_is_committed` (git varsa etiket + kayıt etikette + değişmemiş; git yoksa dosya yeterli).
+  - R2 bootstrap birleştirilmiş fold'ları kabul ediyordu → `check_one_group` (17 kişi × 840 satır).
+  - R3 yollar çalışma dizinine bağlıydı → `keystroke/paths.py`, `REPO_ROOT`.
+  - Küçük: `cmu.py` açıklaması "zamanlamalara dokunmaz" diyordu, eksik değer kontrolü dokunuyor (düzeltildi;
+    kullanıcıya da aynı yanlışı söylemiştim, düzelttim). `load_halves` 17/17 boyutunu denetlemiyordu (eklendi).
+- **Denetçinin kontrol edemedikleri:** eval skorlama yolu, dondurma kaydı, embedding ve iki-sınıflı kod
+  (kohort/arka plan kuralları) henüz yok → Gün 3 sonrası denetimde.
+- **Kural (Karar 004):** scriptler `freeze_record`/`repo_root` parametrelerini hiç geçmez; CSV'yi yükleyici
+  dışında kimse okumaz. Her kapı denetiminde grep ile kontrol edilir.
