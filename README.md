@@ -35,7 +35,9 @@ make test
 ## Data
 
 Three sources, one representation. CMU is the target; Aalto 136M (desktop) and CA-159 are the Part 1 data
-(decision `docs/decisions/005-external-data.md`). One page each in `docs/data_cards/`.
+(decision `docs/decisions/005-external-data.md`). One page each in `docs/data_cards/`. What else was found and why
+it was not used (KeyRecs, BB-MAS, EmoSurv, GREYC-Web, KeySense, mobile sets, request-only sets) is in
+`docs/dataset_survey.md`.
 
 ```bash
 make data
