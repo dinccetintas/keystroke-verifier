@@ -1,33 +1,32 @@
 # Durum
 
-_Son güncelleme: 2026-12-02, Gün 1 Bölüm B ortası (B8 sonrası ara kayıt)._
+_Son güncelleme: 2026-12-03, Gün 1 Bölüm B, B11 sonrası ara kayıt._
 
 ## Neredeyiz
 
-**Gün 1, Bölüm B sürüyor.** B1-B8 bitti ve push edildi (dal `claude/optimistic-cray-ia0dih`; Bölüm A
-PR #1 ile `main`'de). **Sıradaki: B9** (`make dev-baseline`), sonra B10 (K&M kontrolü, P1-P5).
-Henüz hiçbir model sayısı üretilmedi; eval kişileri hiç yüklenmedi.
+**Gün 1, Bölüm B: B1-B11 bitti** ve push edildi (dal `claude/optimistic-cray-ia0dih`; Bölüm A PR #1
+ile `main`'de). **Sıradaki: B12** (rapor iskeleti), sonra B13 (denetçi, anlat-geri, `main`).
+Eval kişileri hiç yüklenmedi; hiçbir eval sayısı yok.
 
 ## Biten (Bölüm B)
 
-- B1 `data/download.py` + `make data`: yayınlanan MD5 kapısı, SHA-256 `data/checksums.sha256`'da.
-- B2 `data/splits.py`: gerçek 51 ID'den çıkan eval listesi Karar 001'deki 17 ID ile aynı.
-- B3 `data/cmu.py`: şema doğrulaması (bozuk veride durur), varsayılan yalnızca dev;
-  `include_eval=True` yalnızca `configs/eval_freeze.yaml` varsa.
-- B4 `eval/protocol.py`: şablon / test satırları; yazan kişi sütunu `attempt_subject` (brief'le aynı ad).
-- B5 `verify/baseline.py` + wiki 04 + **Karar 003** (MAD tabanı 0,0002 s; dev'de hiç tetiklenmiyor).
-- B6 `eval/cv.py` + `configs/dev_cv_splits.json` (seed 2026, 5 × 17/17); okurken dev kapsamı denetlenir.
-- B7 `eval/scoring.py`: `score_group(table, group, fit)` → brief şeması + şablonlar.
-- B8 `eval/bootstrap.py`: kişi bloklu, yüzdelik %95, 1000 tekrar; tek dosya ~15 s, eşli ~30 s.
-- 63 test yeşil, lint temiz.
+- B1-B3 veri: `make data` (MD5 kapısı), `splits.py`, `cmu.py` (şema + kilitli kasa).
+- B4-B8 ölçüm aleti: `protocol.py` (`attempt_subject`), `baseline.py` + Karar 003 (MAD tabanı
+  0,0002 s), `cv.py` + `configs/dev_cv_splits.json`, `scoring.py`, `bootstrap.py`.
+- B9 `make dev-baseline`: pooled AUC k=10 0,792, k=200 0,915 (`docs/experiments.md`).
+- B10 `scripts/km_check.py`: K&M dev'de 0,0912. **P1-P4 tuttu, P5 k=200'de tutmadı** (AUC);
+  P3'ün nedeni (pratik mi, havuz mu) ayrıştırılmadı. Karar 001 "Evidence" dolduruldu.
+  Yan bulgu: UD = DD − H tam; 31 özellikten 21'i bağımsız.
+- B11 A/A (`eval/aa.py`, `scripts/aa_test.py`) → **Karar 002**: birincil = pooled AUC (k ortalaması);
+  gerçek fark > 0,008 ve ≥ 8/10 fold; korkuluk EER +0,005, FNR@TNR99 +0,02; FPR@TPR95 yalnızca
+  raporlanır; k'lar ayrı raporlanır. Gün 3'te seed gürültüsü ölçülüp eşik güncellenecek.
+- 74 test yeşil, lint temiz.
 
-## Sıradaki adımlar (ayrıntı: `study/plans/day1.md`, "Bölüm B")
+## Sıradaki adımlar (ayrıntı: `study/plans/day1.md`)
 
-1. B9: `scripts/dev_baseline.py` + `make dev-baseline`; her fold dosyası `evaluate.py`'den geçer;
-   `docs/experiments.md`'ye satır. (Açık: dev fold skorları commit'lenecek mi? Öneri: hayır,
-   `outputs/dev/` altında, yeniden üretilebilir.)
-2. B10: `scripts/km_check.py` → P1, P2; B9 ile P3-P5; sonuçlar Karar 001 "Evidence"a.
-3. B11: gürültü tabanı + A/A → Karar 002. B12 rapor iskeleti. B13 denetçi, anlat-geri, `main`.
+1. B12: `docs/report/report.md` iskeleti; baseline dev sayıları, eval sütunları "kilitli".
+2. Wiki 05 (gürültü tabanı, A/A, bootstrap) — kavram koddan sonra yazıldı, telafi edilmeli.
+3. B13: bağımsız denetçi alt-ajan (yalnızca kod + brief), anlat-geri, kullanıcı onayıyla `main`.
 
 Gün 1 kapısı: hat uçtan uca dev'de çalışıyor; eval için hiçbir sayı üretilmemiş.
 
