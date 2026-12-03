@@ -1,0 +1,87 @@
+# Gün 2 planı — dış veri seçimi, indirme ve parser
+
+## Context
+
+Genel plan (`study/plan.md`, takvim satırı 2) ve Gün 1 kapısı geride; ölçüm aleti hazır, eval kişileri
+hiç yüklenmedi. Gün 2'nin amacı model değil **veri yolu**: dışarıdan getirilecek ham tuş olaylarını ve
+CMU satırlarını tek bir tuş vuruşu temsiline çeviren, edge-case'leri yazılı kurala bağlanmış ve testle
+sabitlenmiş bir parser. Encoder (Gün 4) bu temsili okuyacak; parser yanlışsa sonraki her ön-eğitim
+sonucu yanlış olur ve bunu metrikten fark edemeyiz. O yüzden önce kavram, sonra test, sonra kod.
+
+Gün 2 kapısı: **parser testleri yeşil** (birim + özellik tabanlı + altın dosya + CMU gidiş-dönüş),
+seçilen setin indirilmesi checksum'la tekrarlanabilir, edge-case kuralları karar kaydında.
+
+## Kullanıcı kapıları (bu sırayla; her biri onay ister)
+
+1. **Bu plan.** Onaysız kod yok.
+2. **Veri seti seçimi.** `docs/dataset_survey.md` (alt-ajan yazıyor) okunur, setleri sen seçersin →
+   Karar 005. Seçim C3'ten itibaren her şeyi belirler.
+3. **Temsil ve edge-case kuralları** (C2 sonunda) → Karar 006. Kural kodlanmadan önce onaylanır.
+4. **Yeni bağımlılık:** `hypothesis` (yalnızca dev grubu). Gerekçe: gidiş-dönüş ve değişmezlik
+   özelliklerini elle seçilmiş birkaç örnek yerine üretilmiş binlerce örnekte sınamak.
+
+## Adımlar
+
+| # | Çıktı | Ne yapar | Testin / kanıtın sabitlediği şey |
+| --- | --- | --- | --- |
+| C1 | `docs/dataset_survey.md` | Alt-ajan taraması (yalnızca kaynaktan doğrulanmış bilgi); Aalto'da embedding eğiten önceki çalışmalar (TypeNet, KVC) da burada | Her iddianın açılmış bir kaynağı var; doğrulanamayan "unverified" |
+| C2 | `study/wiki/06-tus-olaylari-ve-parser.md` | Kavram koddan önce: olay akışı, hold/DD/UD tanımları, saat çözünürlüğü, beş edge-case ve seçenekleri | Anlat-geri sorusu: "negatif flight neden hata değil?" |
+| C3 | `src/keystroke/data/download.py` genişler (`make data-external`) | Seçilen seti akışla indirir, SHA-256 kaydeder, eşleşmezse durur; yalnızca seçilen kullanıcıları açar | Ağsız test: bozuk dosyada hata, aynı dosyada sessiz geçiş (CMU testinin aynısı) |
+| C4 | `src/keystroke/data/events.py` | Ortak tipler: ham olay `(key, press_t, release_t)` ve tuş vuruşu `(key, hold, flight)`; şema/aralık sözleşmesi | Sözleşme ihlalinde açık hata |
+| C5 | `src/keystroke/data/parser.py` | Saf fonksiyon: ham olay akışı → tuş vuruşu dizisi + ne yapıldığının sayaçları | Edge-case başına en az bir elle hesaplanmış test (aşağıda) |
+| C6 | `src/keystroke/data/<set>.py` | Seçilen setin dosya biçimini okuyup ham olaylara çevirir (kişi, deneme/cümle) | Elle doğrulanmış küçük altın dosya (biçimi taklit eden sentetik örnek; gerçek veri commit edilmez) |
+| C7 | `cmu.py` → olaylar | CMU satırı: `press_0 = 0`, `press_i = Σ DD`, `release_i = press_i + H_i` → aynı parser | Gidiş-dönüş: 31 özellik geri geliyor (float toleransında); Hypothesis: zaman kaydırmaya değişmezlik, hold ≥ 0, DD = H + UD |
+| C8 | `scripts/parse_external.py` + sayaç raporu | Seçilen kullanıcıları parse eder; her kural kaç kez tetiklendi; süre ve disk | Gün 3 data card'ının girdisi; maliyet ölçümü (aşağıda) |
+| C9 | Kapı | Bağımsız kod gözden geçiren alt-ajan (yalnızca kod + brief Part 1) | Bulgular journal'a; düzeltmeler commit'li |
+
+## Edge-case'ler: seçenekler ve önerim (Karar 006'da kesinleşir)
+
+| Durum | Seçenekler | Önerim ve neden |
+| --- | --- | --- |
+| Örtüşen tuşlar (negatif flight) | (a) sıfıra kırp (b) koru (c) denemeyi at | **(b) koru.** CMU'da UD negatif olabiliyor; bilgi taşıyor (hızlı yazanların imzası). Sıralama basış zamanına göre. |
+| Shift gibi değiştiriciler | (a) ayrı tuş say (b) at, sonraki tuşun etiketine işle (c) at | **(b).** CMU Shift'i `R`'nin parçası sayar; ortak temsil CMU'yla aynı tuş dizisini görmeli. Bayrak sütunu tutulur. |
+| Basışsız bırakma / bırakışsız basış | (a) eşleşmeyeni at (b) tahminle doldur | **(a)** tuş etiketiyle eşleme; eşleşmeyen vuruş atılır, oran sayılır; oran eşiği aşan deneme atılır. Doldurma yok: uydurma zamanlama encoder'a öğretilmemeli. |
+| Auto-repeat, uç zamanlamalar | (a) ilk basışı tut, tekrarları at (b) hepsini tut; uçlar için (a) kırp (b) böl (c) at | Tekrar: **(a)**. Uç: eşik **yalnızca dev + dış veri dağılımından** (Gün 3 EDA'da kesinleşir), şimdilik parametre; aşan aralık diziyi o noktada böler. |
+| Eksik tuş etiketi | (a) keycode'dan geri kazan (b) `UNK` ile çalış | Setin şemasına bağlı; Aalto'da harf ve keycode birlikteyse (a). Encoder'da tuş gömmesi var/yok zaten deneniyor (plan, dış veri zinciri). |
+
+**Açık soru (senin kararın):** `flight` hangisi? UD (bırak → bas, negatif olabilir) mı, DD (bas → bas)
+mi? Önerim: dizide **hold + UD** tutmak; DD = H + UD olduğu için kayıpsız, ve örtüşme doğrudan
+negatif UD olarak görünür. Gün 1 bulgusu (31 özelliğin 21'i bağımsız) bununla tutarlı.
+
+## Önceden yazılan tahminler (C8'de sınanır)
+
+- P6: CMU gidiş-dönüşü 31 özelliği 1e-9 içinde geri verir (vermiyorsa hata parser'da).
+- P7: Seçilen dış sette negatif UD oranı CMU-dev'den yüksek (serbest/transkripsiyon metni,
+  daha uzun ve tanıdık kelimeler). CMU-dev oranı C7'de dev'den hesaplanıp karşılaştırmadan önce yazılır.
+- P8: Eşleşmeyen basış/bırakma kayıp oranı tuş vuruşlarının %1'inin altında; üstündeyse eşleme kuralı
+  gözden geçirilir, eşik gevşetilmez.
+
+## Maliyet: kaç dış kullanıcı?
+
+Kullanıcı sayısı bugün seçilmez; bugün **parse ve disk maliyeti** ölçülür (C8: 1.000 kullanıcılık
+seed'li alt küme → kullanıcı başı süre ve bayt, doğrusal ölçek). Eğitim maliyeti (epoch süresi)
+encoder olmadan ölçülemez; Gün 4 başında aynı alt kümede ölçülür, sayı orada seçilir. Seçilen ID
+listesi seed'li ve commit'li olur (`configs/`), ham veri ve parse çıktısı commit edilmez.
+
+Ortam: disk ~60 GB boş, 4 çekirdek, 15 GB RAM. Aalto zip'i (~1,57 GB) tamamı açılmaz; yalnızca
+seçilen kullanıcıların dosyaları çıkarılır.
+
+## Kararlar ve hafıza
+
+- **Karar 005** — dış veri seçimi (kullanılan ve reddedilenler, gerekçe, lisans).
+- **Karar 006** — tuş vuruşu temsili ve beş edge-case kuralı.
+- Wiki 06 koddan önce; `study/interview.md`'ye Gün 2 soruları faz sonunda; `docs/experiments.md`'ye
+  satır yok (bugün dev-CV koşusu yok).
+
+## Doğrulama
+
+- `make test`, `make lint` yeşil; yeni testler ağa ve gerçek dosyaya bağlı değil (gerçek dosya isteyen
+  az sayıdaki kontrol dosya yoksa atlanır).
+- `make data-external` taze dizinde aynı SHA-256'yı üretiyor.
+- CMU gidiş-dönüşü dev kişilerinde çalışıyor; eval kişileri yüklenmiyor (`load_cmu` varsayılanı).
+- Sayaç raporu: her kural kaç vuruşu/denemeyi etkiledi; Gün 3 data card'ına girer.
+
+## Dal ve oturum
+
+Bu oturum `claude/affectionate-sagan-jh2oty` dalında çalışır (ortamın izin verdiği tek push hedefi);
+kapı geçilince senin onayınla `main`'e alınır. Oturum sonu: STATE baştan, journal kaydı, commit + push.
