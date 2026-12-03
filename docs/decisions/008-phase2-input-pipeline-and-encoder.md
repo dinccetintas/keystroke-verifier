@@ -34,7 +34,21 @@ Trained scorers (S-norm, PLDA, two-class) need a cohort or background set and be
 No published controlled comparison of scorers on one keystroke embedding was found; the panel
 provides one. Sources and quotes: study notes, wiki 07.
 
-## 2. Enter — open
+## 2. Enter — experiment approved, prediction written before the run (2026-12-03)
+
+Enter ends every CMU attempt and gives three of the 31 features (`H.Return`, `DD.l.Return`,
+`UD.l.Return`); it occurs 14 times in 12.4M Aalto keystrokes. With one-source batches it cannot act
+as a source cue; the risk is that an encoder pre-trained without Enter meets it first on CMU.
+
+**Experiment:** the baseline (scaled Manhattan) with and without the three Enter features on
+dev-CV; candidate = 31 features, reference = 28 features; decision 002 rule.
+
+**Rule (written before the run):**
+- with Enter is **really better** (decision 002 rule passes) → Enter carries identity: keep it;
+- otherwise (inconclusive) → remove Enter from every input, CMU and external.
+
+**Prediction:** inconclusive, a drop of about 0.005 AUC without Enter. Reason: only 21 of the 31
+features are independent and Enter contributes 2 of them.
 
 ## 3. Clock grid — open
 
