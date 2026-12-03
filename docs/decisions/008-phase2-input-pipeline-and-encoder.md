@@ -135,7 +135,7 @@ show that learning helps; the baseline (0.854) stays the bar for the whole syste
 baseline to the control row changes several things at once (scorer, 19 inputs instead of 31,
 clipping, population standardisation), so it is not attributed to any one of them.
 
-## 5. Missing timings — proposed (2026-12-03); components tested once the encoder exists
+## 5. Missing timings — accepted (2026-12-03): default below; each component stays only if the D8 test keeps it
 
 **Facts.** Inside a window, missing holds are 0.06% (Aalto), 0.01% (CA-159), 0% (CMU); the
 robustness test (brief Part 2) drops up to 50%. Without action the encoder would meet missing values
