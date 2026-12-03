@@ -4,9 +4,8 @@ _Son güncelleme: 2026-12-03, Gün 1 sonu. Sıradaki oturum: Gün 2._
 
 ## Neredeyiz
 
-**Gün 1 teknik olarak bitti; kapının iki işi açık** (aşağıda). Gün 1'in tamamı
-`claude/optimistic-cray-ia0dih` dalında ve push edildi; **`main`'e henüz alınmadı** (`main`'de yalnızca
-Bölüm A var). Gün 2 bu dalın üzerine kurulur. Eval kişileri hiç yüklenmedi; hiçbir eval sayısı yok.
+**Gün 1 bitti ve `main`'e alındı** (2026-12-03, kullanıcı onayıyla). Kapının tek açık işi anlat-geri
+(aşağıda). Gün 2 `main`'den başlar. Eval kişileri hiç yüklenmedi; hiçbir eval sayısı yok.
 
 ## Gün 1'de biten
 
@@ -21,11 +20,10 @@ Bölüm A var). Gün 2 bu dalın üzerine kurulur. Eval kişileri hiç yüklenme
 - Wiki 04 (scaled Manhattan), 05 (gürültü tabanı); rapor iskeleti `docs/report/report.md`; S6-S10.
 - 89 test yeşil, lint temiz.
 
-## Gün 1 kapısının açık işleri (kullanıcı Gün 2'ye geçmeyi seçti)
+## Gün 1 kapısının açık işi (kullanıcı Gün 2'ye geçmeyi seçti)
 
 1. **Anlat-geri, parça 2-5:** protokol, baseline, dev-CV, bootstrap + A/A. Parça 1'i (veri, kilitli
    kasa) Claude cevapladı; kullanıcı kendi cümleleriyle özetleyecek. Sorular `study/interview.md` S6-S10.
-2. **`main`'e alma** — kullanıcı onayıyla, anlat-geriden sonra.
 
 ## Sıradaki adımlar: Gün 2 (`study/plan.md`, takvim satırı 2)
 
