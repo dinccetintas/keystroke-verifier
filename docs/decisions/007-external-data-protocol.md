@@ -30,7 +30,8 @@ subjects are never used.
   sessions (CA-159) or different attempts (CMU).
 - **Pre-training.** Pre-training never sees CMU, so it runs once per arm × seed and is shared by all
   10 folds. All external arms get the same number of pre-training steps.
-- **Users available.** Aalto: 16,000 train users and 4,000 val users. CA-159: 124 train and 31 val
+- **Users available.** Aalto: 16,000 train users and 4,000 val users, minus those on an 8 ms clock
+  grid (decision 008, item 3). CA-159: 124 train and 31 val
   users (from the committed ID lists).
 
 ## Tuning (equal budget)
@@ -70,29 +71,22 @@ subjects are never used.
    - **Pass:** the pre-trained encoder beats the same encoder with random weights by at least 0.05 AUC.
    - On failure, the problem is our training, not the data. At most two training fixes are tried, each
      logged. If both fail, the source is reported as "could not be learned, untested on CMU".
-   - Diagnostic, not a gate: Aalto val AUC split by the user's clock grid (1 ms against 8 ms).
-     Within a source, the grid can identify a person's device rather than their typing.
 2. **Shuffled-label control (only if A3 − A0 passes).** The A3 recipe with person labels shuffled
    across sentences (Aalto) and sessions (CA-159). Timing content stays; identity is destroyed.
    - A3 > shuffled, and shuffled ≈ A0: the gain comes from learning who is who.
    - A3 ≈ shuffled > A0: the gain comes from pre-training **without identity signal** (input statistics,
      initialisation, extra optimisation), not from identities.
 3. **Dose-response (only if A3 − A0 passes).**
-   - Aalto-only pre-training on 124 users, 1,000 users and 16,000 users (= A1).
+   - Aalto-only pre-training on 124 users, 1,000 users and all train users left after the grid filter (= A1).
    - The 124-user point matches CA-159's train users and windows per person. It tests H8: per identity,
      is CA-159 worth more than Aalto?
    - Pre-training steps stay fixed, so fewer users means more passes per user. That confound is stated
      in the report.
-   - "More people help" is claimed only if 16,000 − 1,000 passes the decision rule. Otherwise the curve
+   - "More people help" is claimed only if all − 1,000 passes the decision rule. Otherwise the curve
      is descriptive.
-4. **Shortcut checks.** All CMU subjects type Enter on the same laptop and clock, and batches come from
-   one source. So neither Enter nor the clock grid can create a spurious A3 gain. Both could only hide
-   a real one: Enter is out-of-distribution for a pre-trained encoder, and a pre-trained encoder may
-   learn the grid as an identity. Hence:
-   - **If A3 − A0 is inconclusive or negative**, both arms are retrained once with Enter removed from
-     CMU inputs. If A3 − A0 then passes, the report says "external data helps once Enter is removed".
-   - **If the grid diagnostic shows 8 ms users at least 0.05 AUC easier** than 1 ms users, A3 is
-     re-pre-trained with the clock handling flipped and compared again.
+4. **Shortcut checks: settled by decision 008 instead.** Enter is removed from every input (008, item
+   2) and Aalto users on an 8 ms clock grid are excluded (008, item 3), so neither cue reaches the
+   encoder and no retrained check is needed.
 
 ## Noise and the decision rule
 
@@ -126,7 +120,7 @@ subjects are never used.
 At most **6 hours of wall-clock training** for all runs in this record.
 
 - Minimum run set: A0 (5 seeds × 10 folds) and A3 (3 pre-trainings + 30 fine-tunes). The conditional
-  runs come in this order: shuffled → A1, A2 → dose → shortcut checks.
+  runs come in this order: shuffled → A1, A2 → dose.
 - The pilot's timing sizes the steps so that the minimum set fits in half of the budget.
 - Whatever did not run is listed as **not run**, not as a negative result.
 
@@ -180,8 +174,10 @@ the protocol:
 - **Pilot:** no CMU metric.
 - **Final model:** the baseline is included in the choice.
 - **Leakage:** rules written down; wording on "untested" brought in line with decision 005.
-- **Kept against the reviewer:** the dose-response and shortcut checks were kept but made conditional,
-  because the user asked for them. They cost nothing unless their condition is met.
+- **Kept against the reviewer:** the dose-response was kept but made conditional, because the user asked
+  for it. It costs nothing unless its condition is met.
+- **Later, before acceptance:** the shortcut checks were replaced by input decisions (008, items 2 and 3).
+  The Enter ablation was inconclusive, so Enter is removed; Aalto users on an 8 ms grid are excluded.
 
 ## Sources
 

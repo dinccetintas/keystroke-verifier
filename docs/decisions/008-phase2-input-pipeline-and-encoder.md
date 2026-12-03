@@ -63,7 +63,27 @@ What we give up, stated so it is not hidden: at k = 200 Enter carries a small am
 features (the brief defines it). Consequence for decision 007: the conditional "Enter removed"
 check is no longer needed; Enter is never out-of-distribution.
 
-## 3. Clock grid — open
+## 3. Clock grid — accepted (2026-12-03): Aalto users on an 8 ms grid are excluded
+
+Facts (data cards): CMU uses an external timer at 0.1 ms; CA-159 records whole milliseconds and has
+no user on an 8 ms grid; Aalto records whole milliseconds, and 660 of its 20,000 parsed users (3.3%)
+have more than 90% of their holds on an 8 ms grid (`scripts/data_card_stats.py`, `clock_grid`: hold
+in whole ms divisible by 8; a 1 ms user lands there about 12.5% of the time).
+
+Within Aalto, the grid marks a device, not a way of typing, and a pre-trained encoder could learn it as
+an identity cue that never transfers to CMU. The 1 ms against 0.1 ms difference is not a concern: its
+rounding noise (about 0.3 ms standard deviation) is small against holds of about 100 ms.
+
+**Decision:** Aalto users meeting the 8 ms rule are left out of every external role (pre-training and
+the sanity gate), by a filter applied when the training data is loaded. The committed ID list is
+unchanged; the filter and the number it removes are logged.
+
+| Option | For | Against |
+| --- | --- | --- |
+| **Exclude the 660 grid users (chosen)** | Removes the cue at its source; one filter; easy to defend | Loses 3.3% of Aalto (about 15,470 train users remain) |
+| Per-user dither (±4 ms on grid users) | Keeps every user | Adds a grid detector and seeded noise to the input path |
+| Snap every source to a common 16 ms grid | Removes the cue completely | Blurs CMU's 0.1 ms timings for everyone to fix 3.3% of one source |
+| Do nothing; rely on a diagnostic | Simplest | Leaves the shortcut open |
 
 ## 4. Window and input transform — open
 
