@@ -44,3 +44,10 @@ Mean width of the per-fold 95% subject-bootstrap interval (pooled, 1000 replicat
 | 200 | fpr@tpr0.95 | 1.00 | 0.0147 | 0.0626 | 0.0051 | 0.0040 |
 | 200 | fnr@tnr0.99 | 0.94 | 0.0264 | 0.0989 | 0.0123 | 0.0076 |
 | 200 | eer | 0.96 | 0.0043 | 0.0153 | 0.0021 | 0.0012 |
+
+## ablation-enter — baseline with all 31 features vs without H.Return, DD.l.Return, UD.l.Return (2026-12-03, commit `4b326d6`)
+
+- Command: `uv run python scripts/feature_ablation.py --name enter --drop H.Return DD.l.Return UD.l.Return`. Decision 002 rule; candidate = 31 features.
+- Pooled AUC, mean over k, all-features minus reduced: **+0.0031**, positive in 7 of 10 folds. Verdict: **inconclusive**.
+- Per k: k = 10: +0.0002 (mean per-fold paired 95% CI [-0.0158, +0.0142]); k = 200: +0.0060 (mean per-fold paired 95% CI [+0.0010, +0.0116]).
+- Guardrails (worsening, all-features minus reduced): eer -0.0007; fnr@tnr0.99 -0.0161.

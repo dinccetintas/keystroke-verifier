@@ -34,7 +34,7 @@ Trained scorers (S-norm, PLDA, two-class) need a cohort or background set and be
 No published controlled comparison of scorers on one keystroke embedding was found; the panel
 provides one. Sources and quotes: study notes, wiki 07.
 
-## 2. Enter — experiment approved, prediction written before the run (2026-12-03)
+## 2. Enter — accepted by the pre-registered rule (2026-12-03): removed from every input
 
 Enter ends every CMU attempt and gives three of the 31 features (`H.Return`, `DD.l.Return`,
 `UD.l.Return`); it occurs 14 times in 12.4M Aalto keystrokes. With one-source batches it cannot act
@@ -49,6 +49,19 @@ dev-CV; candidate = 31 features, reference = 28 features; decision 002 rule.
 
 **Prediction:** inconclusive, a drop of about 0.005 AUC without Enter. Reason: only 21 of the 31
 features are independent and Enter contributes 2 of them.
+
+**Evidence** (`docs/experiments.md`, entry "ablation-enter", commit `4b326d6`): with Enter minus
+without, pooled AUC mean over k **+0.0031**, positive in 7 of 10 folds: **inconclusive**. The
+prediction held. Per k: k = 10 +0.0002; k = 200 +0.0060, whose mean per-fold paired interval
+[+0.0010, +0.0116] excludes zero. FNR@TNR99 is 0.016 better with Enter.
+
+**Decision:** Enter is removed from every encoder input (CMU and external), as the rule says.
+
+What we give up, stated so it is not hidden: at k = 200 Enter carries a small amount of identity
+(about 0.006 AUC and 0.016 FNR@TNR99 for the baseline). Every encoder comparison against the
+31-feature baseline therefore includes this small handicap. The baseline itself keeps all 31
+features (the brief defines it). Consequence for decision 007: the conditional "Enter removed"
+check is no longer needed; Enter is never out-of-distribution.
 
 ## 3. Clock grid — open
 
