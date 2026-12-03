@@ -15,10 +15,12 @@ import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 
+from keystroke.paths import REPO_ROOT
+
 CMU_URL = "https://www.cs.cmu.edu/~keystroke/DSL-StrongPasswordData.csv"
 CMU_MD5 = "470235f96568f28f9ea0da62234ec857"  # published on https://www.cs.cmu.edu/~keystroke/
 
-DATA_ROOT = Path("data")
+DATA_ROOT = REPO_ROOT / "data"
 CMU_PATH = DATA_ROOT / "raw" / "cmu" / "DSL-StrongPasswordData.csv"
 CHECKSUM_FILE = DATA_ROOT / "checksums.sha256"
 

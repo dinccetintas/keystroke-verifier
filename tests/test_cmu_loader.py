@@ -4,15 +4,20 @@ Most tests use a synthetic file with the real layout (51 subjects x 8 sessions x
 same 34 columns), so they need neither the network nor the real data.
 """
 
+import subprocess
+
 import numpy as np
 import pandas as pd
 import pytest
 
 from keystroke.data.cmu import (
     COLUMNS,
+    FREEZE_RECORD,
+    REPO_ROOT,
     TIMING_COLUMNS,
     EvalLockedError,
     SchemaError,
+    freeze_is_committed,
     load_cmu,
 )
 from keystroke.data.download import CMU_PATH
@@ -68,7 +73,7 @@ def test_eval_subjects_load_once_the_freeze_record_exists(csv_path, tmp_path):
     freeze = tmp_path / "eval_freeze.yaml"
     freeze.write_text("frozen: true\n")
 
-    data = load_cmu(csv_path, include_eval=True, freeze_record=freeze)
+    data = load_cmu(csv_path, include_eval=True, freeze_record=freeze, repo_root=tmp_path)
 
     assert sorted(data["subject"].unique()) == SUBJECTS
 
@@ -123,3 +128,93 @@ def test_real_file_loads_34_development_subjects(tmp_path):
     assert data["subject"].nunique() == 34
     assert len(data) == 34 * 400
     assert not set(data["subject"]) & {"s004", "s008"}
+
+
+def test_locations_do_not_depend_on_the_working_directory():
+    assert REPO_ROOT.is_absolute() and (REPO_ROOT / "pyproject.toml").exists()
+    assert FREEZE_RECORD == REPO_ROOT / "configs" / "eval_freeze.yaml"
+
+
+# Decision 004: inside a git checkout the freeze record must be committed and tagged.
+
+
+def git(root, *args):
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+        cwd=root,
+        check=True,
+        capture_output=True,
+    )
+
+
+@pytest.fixture
+def repo(tmp_path):
+    git(tmp_path, "init", "-q")
+    (tmp_path / "README").write_text("x\n")
+    git(tmp_path, "add", "README")
+    git(tmp_path, "commit", "-q", "-m", "start")
+    return tmp_path
+
+
+def write_record(root):
+    record = root / "configs" / "eval_freeze.yaml"
+    record.parent.mkdir(exist_ok=True)
+    record.write_text("frozen: true\n")
+    return record
+
+
+def test_missing_record_is_locked(repo):
+    assert not freeze_is_committed(repo / "configs" / "eval_freeze.yaml", repo)
+
+
+def test_untracked_record_is_locked(repo):
+    assert not freeze_is_committed(write_record(repo), repo)
+
+
+def test_committed_but_untagged_record_is_locked(repo):
+    record = write_record(repo)
+    git(repo, "add", "configs")
+    git(repo, "commit", "-q", "-m", "freeze")
+
+    assert not freeze_is_committed(record, repo)
+
+
+def test_committed_and_tagged_record_unlocks(repo):
+    record = write_record(repo)
+    git(repo, "add", "configs")
+    git(repo, "commit", "-q", "-m", "freeze")
+    git(repo, "tag", "pre-eval-freeze")
+
+    assert freeze_is_committed(record, repo)
+
+
+def test_record_edited_after_the_tag_is_locked(repo):
+    record = write_record(repo)
+    git(repo, "add", "configs")
+    git(repo, "commit", "-q", "-m", "freeze")
+    git(repo, "tag", "pre-eval-freeze")
+    record.write_text("frozen: changed\n")
+
+    assert not freeze_is_committed(record, repo)
+
+
+def test_tag_on_a_commit_without_the_record_is_locked(repo):
+    """A tag placed before the record was committed does not freeze anything."""
+    git(repo, "tag", "pre-eval-freeze")
+    record = write_record(repo)
+    git(repo, "add", "configs")
+    git(repo, "commit", "-q", "-m", "freeze")
+
+    assert not freeze_is_committed(record, repo)
+
+
+def test_outside_git_the_record_alone_unlocks(tmp_path):
+    """The submission zip has no .git: the frozen archive itself is the record."""
+    assert freeze_is_committed(write_record(tmp_path), tmp_path)
+
+
+def test_loader_uses_the_git_rule(csv_path, repo):
+    record = write_record(repo)  # present but not committed
+
+    with pytest.raises(EvalLockedError):
+        load_cmu(csv_path, include_eval=True, freeze_record=record, repo_root=repo)

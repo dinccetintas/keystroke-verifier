@@ -8,7 +8,7 @@ import hashlib
 
 import pytest
 
-from keystroke.data.download import ChecksumError, download_verified
+from keystroke.data.download import CHECKSUM_FILE, CMU_PATH, ChecksumError, download_verified
 
 PAYLOAD = b"subject,sessionIndex,rep\ns002,1,1\n"
 PAYLOAD_MD5 = hashlib.md5(PAYLOAD).hexdigest()
@@ -90,3 +90,7 @@ def test_rerun_keeps_one_checksum_line_per_file_and_preserves_others(tmp_path):
         f"{'0' * 64}  other.zip",
         f"{PAYLOAD_SHA256}  data.csv",
     ]
+
+
+def test_default_locations_are_absolute():
+    assert CMU_PATH.is_absolute() and CHECKSUM_FILE.is_absolute()
