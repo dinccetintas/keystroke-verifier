@@ -36,7 +36,7 @@ anlatamadığın parça ya sadeleşir ya çıkar. Karmaşıklık bütçesini saa
 
 | | İçerik | Ne zaman |
 | --- | --- | --- |
-| **Çekirdek** | İndirme + checksum, parser + testler, data card'lar, veri seti taraması, baseline, değerlendirme hattı + CI, encoder ablation (dış verili/verisiz), tek-sınıf vs iki-sınıf, dayanıklılık, kişi bazlı analiz, eşik aktarımı, rapor + 1 sayfa production, yeniden üretim | Gün 1-6 |
+| **Çekirdek** | İndirme + checksum, parser + testler, data card'lar, veri seti taraması, baseline, değerlendirme hattı + CI, encoder ablation (dış verili/verisiz), tek-sınıf vs iki-sınıf, dayanıklılık, kişi bazlı analiz, eşik aktarımı, rapor + 1 sayfa production, yeniden üretim | Faz 0-5 |
 | **Uzantı** | Kazanan model için tahmin düzeyinde açıklama; izleme spesifikasyonu + replay figürleri + dashboard taslağı; ikinci bir dış veri setini kullanmak; sentetik kullanıcı | Çekirdek kapısı geçildikten sonra; raporda ek olarak |
 
 Uzantılar düşürülmüyor, sıralanıyor: çekirdek donup yeniden üretilebilir olmadan başlamaz.
@@ -192,19 +192,22 @@ istatistiklerinden. Dev'de tasarlanır, dondurulmuş modelle eval'de bir kez ko�
   (karışık etiketle model çökmeli), eğitilmemiş encoder tabanı, leakage assert'leri.
 - **Protokol değişmezleri** — 17 kişi, kişi×k başına 840, toplam 28.560 satır; her bootstrap tekrarı 17 × 840.
 
-## Takvim: önce ince uçtan uca hat, sonra derinleşme
+## Fazlar: brief'in Part'larına göre (2026-12-03 kullanıcı kararıyla günlerden fazlara geçildi)
 
-| Gün | İş | Kapı |
-| --- | --- | --- |
-| 1 | Repo + Karar 001 (protokol, fold, metrik). Literatür çıpası (Killourhy & Maxion; Aalto'da embedding eğiten önceki çalışmalar — kaynaktan doğrulanır). **Yürüyen iskelet:** CMU-dev yükle → baseline → dev fold'larında `scores.csv` biçimi → scorer → bootstrap. K&M kontrolü, gürültü tabanı. Rapor iskeleti açılır. | Hat uçtan uca dev'de çalışıyor |
-| 2 | Brief Part 1'in tamamı: veri seti taraması, indirme + checksum, parser (önce test) + edge-case'ler, CMU gidiş-dönüş, data card'lar. Gün 4'ün veri kısmı: dış set kişi-ayrık bölmesi, ~11 tuşluk pencereler, epoch maliyeti → dış kullanıcı sayısı. (2026-12-03 kullanıcı kararıyla genişledi.) | Parser testleri yeşil, data card'lar yazılı |
-| 3 | EDA (dev + Aalto), data card'lar, alan farkı. Ucuz basamaklar: normalizasyon, V2 büzülme, E1 doğrusal. | Katkı defterinde ilk satırlar |
-| 4 | E2/E3 encoder; dış verili/verisiz; Aalto içi sağlama; kimlik sayısı eğrisi (veri hazırlığı Gün 2'de yapıldı). | Dış veri sorusu cevaplı (olumlu ya da olumsuz) |
-| 5 | Doğrulayıcı ekseni, tek-sınıf vs iki-sınıf, augmentation, dayanıklılık tasarımı, eşikler. Kostümlü prova, dondurma kaydı. | `pre-eval-freeze` etiketi |
-| 6 | Eval açılır: tablo + CI, eşli fark, kişi bazlı analiz, eşik aktarımı, dayanıklılık. Rapor sonuçları yazılır. Temiz checkout provası. | **Çekirdek tamam** |
-| 7 | Uzantılar (açıklama, izleme + dashboard taslağı), rapor son hali, sunum provası, soru bankası. | Teslim paketi |
+Her faz bir brief bölümünü kapatır; faz kapısı geçilince sıradakine geçilir. Derinlik kuralı: her fazda
+önce brief'in istediği asgari ve savunulabilir sürüm; ek derinlik ancak kapı geçildikten sonra ve
+yalnızca bir karara cevap veriyorsa.
 
-Rapor 1. günden itibaren yaşar: her faz kendi paragrafını ve figürünü yazarak kapanır.
+| Faz | Brief | İş | Kapı | Durum |
+| --- | --- | --- | --- | --- |
+| 0 Ölçüm aleti | Part 3 baseline, Part 4 | Protokol (Karar 001), bölme, kilitli kasa, scaled Manhattan, dev-CV, scorer, bootstrap, gürültü tabanı (Karar 002) | Hat dev'de uçtan uca çalışıyor | Bitti |
+| 1 Veri | Part 1 | Tarama + seçim, checksum'lı indirme, parser + beş edge-case testi, CMU gidiş-dönüş, data card'lar (yalnızca kartın istediği istatistikler), dış set kişi-ayrık bölmesi, ~11 tuşluk pencereler, eğitim maliyeti → dış kullanıcı sayısı | Parser testleri yeşil, data card'lar ve README edge-case bölümü yazılı | **Şimdi** (`study/plans/part1-data.md`) |
+| 2 Embedding | Part 2 | E1 doğrusal → E2 küçük MLP → E3 dizi encoder; dış verili/verisiz; dış set içi sağlama; dayanıklılık tasarımı; gerçek/sahte mesafe figürü | Dış veri sorusu cevaplı (olumlu ya da olumsuz), katkı defterinde satırlar | Sırada |
+| 3 Sınıflandırıcı | Part 3 | Tek-sınıf vs iki-sınıf, skor normalizasyonu, V2 büzülme; kostümlü prova, dondurma | `pre-eval-freeze` etiketi | |
+| 4 Değerlendirme | Part 4 | Eval açılır: tablo + CI, kişi bazlı analiz, eşik aktarımı, dayanıklılık | Çekirdek tamam | |
+| 5 Production + teslim | Part 5, deliverables | Production sayfası, rapor, temiz checkout provası, süre beyanı; uzantılar ancak bundan sonra | Teslim paketi | |
+
+Rapor ilk fazdan itibaren yaşar: her faz kendi paragrafını ve figürünü yazarak kapanır.
 
 ## Rapor iskeleti (≤4 sayfa, 4 figür, 1 ana tablo)
 
