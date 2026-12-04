@@ -278,3 +278,19 @@ Sources and plain-language explanation: study notes, wiki 12 (quotes verified fr
   identity in unknown proportion.
 - **P13c (reason behind P13):** WCCN − per-position control row is larger at k = 10 than at k = 200, because
   the pooled covariance stands in for what 10 enrolment attempts cannot estimate.
+
+**Result (2026-12-04, `docs/experiments.md`, entry "linear", run at commit `4fcb7c7`):**
+
+| Comparison (pooled AUC, 10-fold mean over k) | Difference | Folds positive | k = 10 | k = 200 | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| E1 WCCN − per-position control row | +0.0389 | 10 / 10 | +0.0602 | +0.0175 | **real** |
+| E1 WCCN − baseline | +0.0485 | 10 / 10 | +0.0683 | +0.0286 | **real** |
+| E1b LDA − E1 WCCN | −0.0036 | 1 / 10 | −0.0039 | −0.0033 | inconclusive |
+
+E1 (WCCN) pooled AUC: 0.8607 (k = 10), 0.9436 (k = 200), 0.9022 mean; EER and FNR@TNR99 both improve.
+**Decision:** E1 = WCCN is the system's bar from now on; LDA is not kept (inconclusive, the simpler WCCN
+stays). P13 failed at k = 200 (E1 beats the baseline there too); P13b and P13c held.
+An independent auditor who saw only the code found no leakage (validation and evaluation subjects cannot
+reach any fitted quantity; checked by perturbing them) and confirmed the WCCN/LDA algebra against SciPy and
+scikit-learn. One reading note from the audit: "E1 − baseline" changes the inputs (31 → 19), the scorer and
+the transform together; only "E1 − control row" isolates learning.

@@ -147,3 +147,22 @@ Diagnostic panel (pooled AUC, mean over k and folds; never used to select):
 - Consequence: E1 (WCCN, 0.9022) is the new bar for the whole system; by decision 002 the simpler model is kept
   on ties, so an encoder must now beat E1, not only the baseline. P14 (A0 does not beat E1) is now a
   prediction against 0.9022.
+- Independent leakage audit (code only, 2026-12-04): no finding above minor; perturbing validation
+  subjects leaves every fitted quantity bit-identical. "E1 − baseline" mixes inputs, scorer and
+  transform; "E1 − control row" isolates learning.
+
+## cost — GRU encoder (decision 010) training and embedding time (2026-12-04)
+
+- Fold 0 training half (17 subjects, 6,800 windows), P = 12, 200 steps, 4 threads, no metric computed.
+  Script kept outside the repository (engineering timing only).
+
+| K | windows per batch | ms per step |
+| --- | --- | --- |
+| 2 | 24 | 17.9 |
+| 4 | 48 | 14.8 |
+| 11 | 132 | 26.3 |
+
+- Embedding 6,800 windows: 0.3 s. Scoring one fold with the panel: about 3.5 s (from the "linear" run).
+- Projections (K = 4): one run of 500 steps ≈ 11 s, of 2000 steps ≈ 34 s. Grid of decision 010
+  (12 runs) ≈ 4 min. Decision 007's A0 (50 runs) ≈ 28 min at 2000 steps. D5b (150 runs, steps × 4/K)
+  ≈ 110 min at 2000 steps, inside its 2-hour cap but close; ≈ 30 min at 500.
