@@ -184,3 +184,24 @@ olduğu gibi veriyoruz.
 - **Ek (aynı gün): D5 kararları.** Kullanıcı: önce D4, sonra D5; havuzlama C (ortalama + sd), ızgara A.
   Kullanıcı sd'nin sızıntı olup olmadığını sordu: değil, yalnızca pencerenin kendi adımlarından hesaplanıyor;
   asıl risk eksik zamanlamalarla kayması (D8'de sınanır). Karar 010 D5 başında yazılacak.
+
+## 2026-12-04 (yeni oturum) — D4 bitti, D5 Karar 010 onayında
+
+- **Başlangıç:** dal 4d01f27'ye ileri alındı; veri kuruldu, üç checksum OK.
+- **Kaynaklar (iki bağımsız alt-ajan, PDF'ten):** D4 seçenekleri (Dehak 2011, Hatch 2006, Goldberger 2004,
+  Ledoit-Wolf, scikit-learn, Killourhy-Maxion 2009) wiki 12'ye; TypeNet/Type2Branch düzeltmeleri wiki 10'a.
+  Önemli: iki keystroke makalesi de dizi indirgemesini yazmıyor; Type2Branch koşu sayısı vermiyor; "+%25,1"
+  yanlış satıra göreydi. Sabit metinli keystroke'ta LDA/WCCN kullanan çalışma bulunamadı.
+- **Kullanıcı kararı (D4):** WCCN = E1, 19 girdi, LDA (hepsi) ikinci basamak, referans sütun bazlı satır.
+  Ben 31 özelliğin rankının 21 olduğunu (DD = H + UD) ve 19 girdide W'nin koşul sayısının 13 olduğunu ölçüp
+  getirdim; kullanıcı mesajındaki "31 özellik" bu yüzden 19'a döndü.
+- **Sonuç:** WCCN 0,9022; baseline'a +0,0485, öğrenmesiz satıra +0,0389 (10/10, gerçek). LDA − WCCN −0,0036,
+  sonuçsuz. P13'ün k=200 yarısı tutmadı — tahminim, havuzlanmış kovaryansın yalnızca az kayıtlı durumda yardım
+  edeceğiydi; k=200'de de yardım etti (+0,0175 öğrenmesiz satıra), yani kişinin kendi 200 denemesi bile ortak
+  kovaryans yapısını kendisi yakalamıyor (skorlayıcı kişi başına kovaryans tahmin etmiyor). Bağımsız sızıntı
+  denetimi temiz.
+- **D5 hazırlığı:** GRU modülü (test önce), maliyet ölçümü (metrik yok), Karar 010 taslağı (önerildi).
+- **Süreç notları:** testler koddan önce yazıldı ve kırmızı görüldü; lint kapısı borusuz çalıştı ve bir B023
+  uyarısı yakaladı. Kayıttaki commit kimliği koşudan önce commit edilen koda işaret ediyor.
+- **Açık:** Karar 010'daki iç bölme kuralı, seed sayısı, eşitlik kuralı ve C − B tahmini benim önerim, kullanıcı
+  onayı bekliyor.
