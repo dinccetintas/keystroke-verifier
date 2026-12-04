@@ -79,8 +79,8 @@ Her soru için: senin ilk cevabın, eksik kalan nokta, ve mülakatta verilecek t
 
 - **İlk cevabın:** _henüz sorulmadı._
 - **Toparlanmış:** "Kararım hayır, sonuçsuz. İki eşit modeli karşılaştıran bir A/A testiyle şansla
-  görülen farkı ölçtüm: k ortalamasında pooled AUC farkının sd'si 0,003. Kuralı model yokken yazdım:
-  fark > 0,008 ve 10 fold'un en az 8'inde pozitif (Karar 002)."
+  görülen farkı ölçtüm: k ortalamasında pooled AUC farkının sd'si 0,0034 (200 çift). Kuralı model yokken
+  yazdım: fark > 3 × sd (0,011) ve 10 fold'un en az 8'inde pozitif (Karar 002 ve ek 1)."
 - **Tuzak:** "10 fold'un 10'unda kazandı" tek başına yetmez: fold'lar aynı 34 kişiyi paylaşıyor; A/A'da
   eşit iki model FPR@TPR95'te 10/10 aynı yönde ayrıştı. Ayrıntı: `wiki/05-gurultu-tabani.md`.
 

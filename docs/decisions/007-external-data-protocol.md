@@ -94,7 +94,8 @@ subjects are never used.
   and dither noise. Pre-training and fine-tuning seeds are paired.
 - **Threshold (amends decision 002).** Let `sd_seed` be the standard deviation of the 10-fold mean
   primary metric across seeds. It is measured on A0's 5 seeds and on A3's 3 seeds, and the larger
-  value is used. The threshold is **max(0.008, 3 × sd_seed)**. This is conservative: it uses the spread
+  value is used. The threshold is **max(0.008, 3 × sd_seed)** (0.008 became 0.011 before any arm ran:
+  decision 002, amendment 1). This is conservative: it uses the spread
   of a single seed, while the comparison averages seeds.
 - **A difference is real only if all of these hold:**
   1. the seed-averaged 10-fold mean difference exceeds the threshold;

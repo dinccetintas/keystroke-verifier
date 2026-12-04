@@ -68,3 +68,21 @@ Mean width of the per-fold 95% subject-bootstrap interval (pooled, 1000 replicat
 - clip+log minus clip (the decision): **-0.0018** pooled AUC (mean over k), positive in 4 of 10 folds, **inconclusive** (k = 10: -0.0148, k = 200: +0.0111; guardrail worsening: eer -0.0011, fnr@tnr0.99 -0.0065).
 - clip minus baseline: **+0.0096** pooled AUC (mean over k), positive in 8 of 10 folds, **real** (k = 10: +0.0081, k = 200: +0.0111; guardrail worsening: eer +0.0011, fnr@tnr0.99 -0.0921).
 - clip+log minus baseline: **+0.0078** pooled AUC (mean over k), positive in 6 of 10 folds, **inconclusive** (k = 10: -0.0067, k = 200: +0.0223; guardrail worsening: eer +0.0000, fnr@tnr0.99 -0.0985).
+
+## A/A — baseline against itself, resampled templates (2026-12-04, commit `00863fe`)
+
+- Command: `uv run python scripts/aa_test.py --pairs 200 --no-bootstrap`. 200 arm pairs x 10 folds,
+  no intervals (point differences only). True difference is zero by construction.
+- Decision 002's number: pooled metric, mean over k within a fold, 10-fold mean per pair;
+  fold signs read in both directions of each pair.
+
+| metric | sd of 10-fold mean diff | max abs | 3 x sd, rounded up | most folds same sign | share reaching 8/10 |
+| --- | --- | --- | --- | --- | --- |
+| auc | 0.0034 | 0.0098 | 0.011 | 9 / 10 | 0.058 |
+| fpr@tpr0.95 | 0.0134 | 0.0396 | 0.041 | 10 / 10 | 0.072 |
+| fnr@tnr0.99 | 0.0069 | 0.0190 | 0.021 | 9 / 10 | 0.052 |
+| eer | 0.0036 | 0.0095 | 0.011 | 9 / 10 | 0.025 |
+
+- Pairs 0-4 reproduce the 5-pair entry above exactly.
+- Consequence (decision 002, amendment 1): the threshold becomes 0.011, and the "transform" entry's
+  clip minus baseline (+0.0096, 8 / 10), logged there as real, is **inconclusive** under it.

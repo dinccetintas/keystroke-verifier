@@ -126,6 +126,8 @@ k = 10 and loses at k = 200: a per-subject scale is estimated well from 200 atte
 - Control row − baseline: +0.0096, positive in 8 of 10 folds: passes the rule, with FNR@TNR99 0.092
   better. It is within 0.002 of the threshold, so by decision 002 the A/A test must be rerun with
   more pairs before it is called real. Until then: **provisionally real**.
+  *Settled 2026-12-04 (decision 002, amendment 1):* the 200-pair A/A rerun raised the threshold to
+  0.011, so the call is **inconclusive**. The control row remains the no-learning reference.
 
 Predictions: the first half held (inconclusive). The second failed: the control row beats the
 baseline at both sizes, not only at k = 10.

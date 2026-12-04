@@ -145,3 +145,28 @@ likely about 0.0030, giving a threshold of about 0.009-0.010. The control row's 
 roughly a coin flip; I lean slightly towards "inconclusive". If the folds were independent, about
 5% of directed A/A pairs would reach 8 of 10; correlated folds should push the observed share above
 that.
+
+### Result (2026-12-04, run at commit `00863fe`, `docs/experiments.md`)
+
+| Metric (pooled, mean over k) | sd of the 10-fold mean difference (5 → 200 pairs) | Largest A/A difference | Most folds with the same sign | Directed pairs reaching 8 / 10 |
+| --- | --- | --- | --- | --- |
+| AUC | 0.0027 → **0.0034** | 0.0098 | 9 / 10 | 5.8% |
+| EER | 0.0015 → 0.0036 | 0.0095 | 9 / 10 | 2.5% |
+| FNR@TNR99 | 0.0062 → 0.0069 | 0.0190 | 9 / 10 | 5.3% |
+| FPR@TPR95 | 0.0197 → 0.0134 | 0.0396 | 10 / 10 | 7.3% |
+
+- Pairs 0-4 reproduce the original table exactly, so the code computes the same number as before.
+- A pair bootstrap puts the AUC standard deviation's 95% range at 0.0031-0.0037.
+- **New threshold: 3 × 0.00339 = 0.0102, rounded up to 0.011.** It replaces 0.008 in rule 2
+  (`keystroke.eval.compare.THRESHOLD`). Decision 007's seed rule reads as `max(0.011, 3 × sd_seed)`.
+- **Control row − baseline (+0.0096, 8 / 10): inconclusive** under the new threshold. The baseline stays
+  the official bar; the control row stays the no-learning reference, and encoders are compared with both.
+  For the record: only 1 of 200 A/A pairs differed by 0.0096 or more in either direction. The rule is
+  deliberately stricter than "rare under chance"; the call is made by the rule.
+- **Prediction check:** the sd landed in the predicted range (0.0034); the threshold came out at 0.011,
+  above the predicted 0.009-0.010; the control-row call fell on the side I leaned to. The 8 / 10 share
+  (5.8%) is close to the 5.5% expected from independent folds, so the A/A shows little extra
+  same-sign agreement from fold correlation in AUC. Ten of ten still happened by chance for FPR@TPR95.
+- **Open, not changed here:** the EER guardrail limit (0.005) was set at about three times the old EER
+  spread (0.0015). The new spread is 0.0036, so 0.005 is now about 1.4 spreads, and a true improvement
+  could be vetoed by chance. Rule 4 of this amendment keeps it; changing it needs a new decision.

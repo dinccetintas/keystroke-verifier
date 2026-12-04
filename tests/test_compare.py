@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from keystroke.eval.compare import compare_arms
+from keystroke.eval.compare import THRESHOLD, compare_arms
 
 POOLED = "pooled (one global threshold)"
 
@@ -33,11 +33,17 @@ REFERENCE = fold_metrics([0.85] * 10)
 
 
 def test_large_consistent_gain_is_real():
-    result = compare_arms(fold_metrics([0.86] * 10), REFERENCE)
+    result = compare_arms(fold_metrics([0.862] * 10), REFERENCE)
 
     assert result.verdict == "real"
-    assert result.mean_difference == pytest.approx(0.01)
+    assert result.mean_difference == pytest.approx(0.012)
     assert result.folds_positive == 10
+
+
+def test_threshold_follows_the_200_pair_aa_rerun():
+    """Decision 002, amendment 1: 3 x 0.0034 rounded up; the control row's +0.0096 falls short."""
+    assert THRESHOLD == 0.011
+    assert compare_arms(fold_metrics([0.8596] * 10), REFERENCE).verdict == "inconclusive"
 
 
 def test_gain_below_threshold_is_inconclusive():
@@ -49,13 +55,13 @@ def test_gain_in_only_seven_folds_is_inconclusive():
 
     result = compare_arms(fold_metrics(aucs), REFERENCE)
 
-    assert result.mean_difference > 0.008
+    assert result.mean_difference > THRESHOLD
     assert result.folds_positive == 7
     assert result.verdict == "inconclusive"
 
 
 def test_guardrail_failure_rejects_a_real_gain():
-    candidate = fold_metrics([0.86] * 10, eer=0.21)
+    candidate = fold_metrics([0.862] * 10, eer=0.21)
 
     assert compare_arms(candidate, REFERENCE).verdict == "rejected by guardrail"
 

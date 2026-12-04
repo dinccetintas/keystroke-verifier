@@ -43,8 +43,10 @@ karşılaştırır. Gerçek fark sıfır olduğu için iki şey öğreniriz:
 
 - **Bootstrap doğru mu?** %95 aralıklar sıfırı yaklaşık %95 oranla içermeli. Bizde 0,90-1,00 (50 aralıkta
   ±0,03 olağan). Sağlam.
-- **Şansla ne kadar fark çıkıyor?** k ortalamasında pooled AUC farkının sd'si 0,0027. Karar 002'nin 0,008
-  eşiği bunun yaklaşık 3 katı.
+- **Şansla ne kadar fark çıkıyor?** k ortalamasında pooled AUC farkının sd'si 5 çiftle 0,0027 çıkmıştı;
+  200 çiftle 0,0034 (2026-12-04). Eşik bunun 3 katı, yukarı yuvarlanmış: 0,008'den **0,011**'e çıktı.
+  Ders: 5 değerden hesaplanan bir yayılım kaba bir tahmin; eşiğe yakın bir karar, ölçümün kendisini
+  sağlamlaştırmayı gerektirdi (Karar 002, ek 1).
 
 **4. A/A'nın iki kolu da neden yeniden örneklendi?** İadeli çekişte n satırdan ortalama yalnızca
 `1 − (1 − 1/n)^n ≈ 1 − 1/e ≈ %63`'ü farklı olur; k = 10'da yaklaşık 6,5 farklı deneme. Yeniden
@@ -78,7 +80,7 @@ yalnızca rapor olarak tutuyoruz.
 > bizim verimizde 7,7 kat dar çıkıyor, yani yanıltıcı. Modelleri eşli karşılaştırıyorum: her çekişte aynı
 > kişiler iki modele de gidiyor, zor kişiler farkta birbirini götürüyor. Eşiği tahmin etmedim, ölçtüm:
 > iki eşit modeli karşılaştıran bir A/A testi, bootstrap aralıklarının sıfırı yaklaşık %95 kapsadığını
-> ve şansla görülen AUC farkının sd'sinin 0,003 olduğunu gösterdi. Gerçek fark eşiğim 0,008."
+> ve şansla görülen AUC farkının sd'sinin 0,0034 olduğunu gösterdi (200 çift). Gerçek fark eşiğim 0,011."
 
 Olası takip: *"10 fold'un 10'unda kazanan model neden yetmiyor?"* — Fold'lar aynı 34 kişiyi paylaşıyor,
 bağımsız değiller; A/A testinde iki eşit model FPR@TPR95'te 10/10 aynı yönde ayrıştı. İşaret tutarlılığı

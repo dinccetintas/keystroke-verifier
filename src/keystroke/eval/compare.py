@@ -4,7 +4,8 @@ Inputs are per-fold metric tables (``evaluate`` output with ``repeat`` and ``hal
 one per arm, covering the same 10 folds. The primary metric is pooled AUC averaged over
 ``enroll_k``; a difference is real only if its 10-fold mean exceeds the threshold, it is
 positive in at least 8 folds, and neither guardrail (EER, FNR@TNR99, pooled, mean over k)
-worsens by more than its limit. Decision 007 may raise the threshold for seed noise.
+worsens by more than its limit. The threshold is three times the A/A spread (decision 002,
+amendment 1: 200 pairs, sd 0.0034); decision 007 may raise it for seed noise.
 """
 
 from dataclasses import dataclass
@@ -13,7 +14,7 @@ import pandas as pd
 
 POOLED = "pooled (one global threshold)"
 PRIMARY = "auc"
-THRESHOLD = 0.008
+THRESHOLD = 0.011
 MIN_FOLDS_POSITIVE = 8
 # Guardrails: a higher value is worse for both; the limit is the largest allowed worsening.
 GUARDRAILS = {"eer": 0.005, "fnr@tnr0.99": 0.02}

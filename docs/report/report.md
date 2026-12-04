@@ -12,8 +12,8 @@ development and 17 evaluation subjects. Evaluation subjects stay locked until a 
 committed; the data loader refuses them before that. Every modelling choice is made on development
 cross-validation: five repetitions of a 17/17 subject split, 10 validation halves, each scored exactly
 as the evaluation set will be. A difference counts as real only if pooled AUC (mean over both
-enrolment sizes) improves by more than 0.008 in at least 8 of 10 halves, a threshold measured with an
-A/A test; EER and FNR@TNR99 may veto. Uncertainty comes from a subject-block bootstrap.
+enrolment sizes) improves by more than 0.011 in at least 8 of 10 halves, a threshold measured with an
+A/A test of 200 pairs; EER and FNR@TNR99 may veto. Uncertainty comes from a subject-block bootstrap.
 
 **Baseline check.** Under Killourhy & Maxion's own protocol on the 34 development subjects, our
 scaled Manhattan baseline reaches a mean per-subject EER of 0.091 against the published 0.096, and
