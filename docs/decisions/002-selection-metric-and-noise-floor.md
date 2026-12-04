@@ -115,3 +115,33 @@ called inconclusive.
 - Decision 001 (protocol, development cross-validation, P5 outcome).
 - `docs/experiments.md`: entries "baseline" and "A/A".
 - Brief, "Part 4" (metrics, pooled as the primary view).
+
+## Amendment 1 — A/A rerun with 200 pairs (pre-registered 2026-12-04, before the run)
+
+**Why now.** The no-learning control row (decision 008, item 1) beat the baseline by +0.0096 pooled
+AUC, positive in 8 of 10 folds (`docs/experiments.md`, entry "transform"). That is within 0.002 of
+the 0.008 threshold, and the threshold's standard deviation (0.0027) came from five values. The
+follow-up above ("rerun with more pairs before the call is made") applies.
+
+**Rule, fixed before the run (user's choice, 2026-12-04):**
+
+1. Rerun `scripts/aa_test.py` with **200 pairs** and **no bootstrap** (`--pairs 200 --no-bootstrap`).
+   The threshold only needs the point differences; the bootstrap costs 50 times more, and its
+   calibration was already shown by the 5-pair run with 1,000 replicates. Pairs 0-4 reuse the
+   original seeds, so they must reproduce the original table (sd 0.0027, max 0.0036, 7 / 10).
+2. **New threshold = 3 × the new standard deviation** of the 10-fold mean of pooled AUC averaged
+   over k, **rounded up to 0.001**. It replaces 0.008 in rule 2 for every later comparison,
+   including the control row.
+3. **The fold-sign condition stays at 8 of 10.** It is written in rule 2 and the rerun was not
+   called for it. The A/A sign distribution (both directions of each pair) is reported for
+   information only.
+4. The guardrail limits (EER 0.005, FNR@TNR99 0.02) stay; their new spreads are reported.
+5. The control-row call is then made once, with the new threshold. If inconclusive, the baseline
+   stays the official bar ("the simpler model is kept"); the control row is still reported as the
+   no-learning reference, and every encoder is compared with both.
+
+**Prediction (written before the run):** the new standard deviation lands in 0.0022-0.0038, most
+likely about 0.0030, giving a threshold of about 0.009-0.010. The control row's +0.0096 is then
+roughly a coin flip; I lean slightly towards "inconclusive". If the folds were independent, about
+5% of directed A/A pairs would reach 8 of 10; correlated folds should push the observed share above
+that.

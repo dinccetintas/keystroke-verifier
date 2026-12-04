@@ -127,3 +127,15 @@ def test_two_halves_of_a_repeat_joined_are_refused():
 def test_incomplete_subject_is_refused():
     with pytest.raises(ValueError):
         bootstrap_ci(SCORES.drop(index=[0, 1]), n_boot=5, seed=0)
+
+
+def test_zero_replicates_give_the_point_difference_without_an_interval():
+    """``n_boot=0`` is the cheap path for the A/A noise floor: same estimate, no interval."""
+    better = SCORES.copy()
+    better.loc[better["label"] == 1, "score"] += 0.3
+
+    point = paired_difference_ci(SCORES, better, n_boot=0)
+    full = paired_difference_ci(SCORES, better, n_boot=20, seed=0)
+
+    pd.testing.assert_series_equal(point["estimate"], full["estimate"])
+    assert point[["low", "high"]].isna().all().all()

@@ -94,7 +94,7 @@ def _interval(
             )
         for metric in METRICS:
             values = np.array([r[metric] for r in replicates])
-            low, high = np.quantile(values, [tail, 1 - tail])
+            low, high = np.quantile(values, [tail, 1 - tail]) if n_boot else (np.nan, np.nan)
             rows.append((int(enroll_k), metric, estimate[metric], low, high))
     return pd.DataFrame(rows, columns=["enroll_k", "metric", "estimate", "low", "high"])
 
@@ -114,6 +114,8 @@ def paired_difference_ci(
     level: float = LEVEL,
 ) -> pd.DataFrame:
     """Pooled metric differences ``other - base`` with paired subject-block intervals.
+
+    ``n_boot=0`` returns the point differences only, with ``low`` and ``high`` missing.
 
     Raises:
         ValueError: the two files do not hold exactly the same attempts.
