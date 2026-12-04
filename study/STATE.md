@@ -1,78 +1,59 @@
 # Durum
 
-_Son güncelleme: 2026-12-03, Faz 1 (Veri, brief Part 1) sonu. Sıradaki oturum: Faz 2 (Embedding)._
+_Son güncelleme: 2026-12-04, Faz 2 (Embedding, brief Part 2) ortası: kararlar bitti, kod sırada._
 
 ## Neredeyiz
 
-Fazlar artık brief'in Part'larına göre (`study/plan.md`). **Faz 1 bitti**: indirme, parser, CMU dönüşümü,
-data card'lar, README "Data" bölümü, bağımsız kod incelemesi (C11). `main`'e alındı. Eval kişileri hiç yüklenmedi.
+Faz 0 (ölçüm aleti) ve Faz 1 (veri) `main`'de. Faz 2 dalı: `claude/charming-cerf-ccui6l` (oturumun zorunlu dalı;
+CLAUDE.md'deki faz dalı adı yerine). Eval kişileri hiç yüklenmedi.
 
-## Faz 1'de biten (ayrıntı: `study/plans/part1-data.md`, `study/journal.md`)
+## Faz 2'de bu oturumda biten
 
-- **Karar 005:** Part 1 verisi = Aalto 136M masaüstü (full/laptop, qwerty) + CA-159 (Zenodo 20635546).
-  KeyRecs Part 1 verisi değil; kullanılırsa Part 2'de ayrı kol olur, yalnızca eğitimde. Etiketleri de
-  karışık: `DU` sütunu aslında UD. Ek bulgular: CA-159 oturumları çoğunlukla dakikalar arayla
-  (H8 sınırlı). Aalto'da 20.000 kişi sınırı ve gerekçesi.
-- **Karar 006 (+ iki ek):** temsil `(key, shifted, hold, flight=UD, t_press)`, NaN maskesi, segmentler yalnızca
-  kesintide bölünür. Eşikler: hold > 0,5 s NaN (sonraki flight da NaN), flight > 5 s bölme.
-  - Ek 1: CapsLock yok sayılır.
-  - Ek 2 (C11 incelemesi):
-    - Aalto satırları yeniden eşlenmez.
-    - Komut tuşu kendi bırakılışına kadar etkili; bırakılış yoksa yalnızca sonraki tuşu etkiler.
-    - Her Backspace bir tuş siler; silinen oran Aalto'da %6, CA-159'da %9.
-- Kod `src/keystroke/data/` ve `scripts/` altında; `make data data-external parse-external` (~1 dk parse).
-  Data card'lar `docs/data_cards/`; her sayı `data/processed/data_card_stats.json`'dan.
-- Tahminler: P6 tuttu (gidiş-dönüş). P7 yalnızca Aalto'da tuttu (negatif flight %22,6; CA-159 %11,4;
-  CMU %11,1). P8 tuttu (eşsiz olaylar < %0,01).
-- C11 kapısı: bağımsız kod incelemesi 9 bulgu getirdi, hepsi test edilip işlendi (journal). 186 test, lint temiz.
-- Plandan sapma: C10'un çıktısı `configs/<set>_split.json` değil, `data/<set>_user_ids.txt` oldu
-  (ID + train/val, seed 0, val %20).
+- Plan: `study/plans/part2-embedding.md` (D0-D10). **Kullanıcı onayı bekliyor** (kararlar plan içinden verildi).
+- **Karar 007** (dış veri protokolü, ön-kayıt): bağımsız eleştiriyle 12 bulgu işlendi; kısayol testleri 008'e
+  devredildi. Birincil karşılaştırma A3 − A0; koşullu: karıştırılmış etiket, A1/A2, doz. **Durum: proposed,
+  kullanıcı onayı bekliyor.**
+- **Karar 008 kabul** (sekiz madde, hepsi kullanıcıyla, beş soru listesiyle: wiki 08):
+  1. Skorlayıcı: L2-normalize, kayıt örneklerine ortalama Öklid; tanı paneli (merkez kosinüs, scaled
+     Manhattan, MAP@R); kontrol satırı.
+  2. Enter her girdiden çıkarıldı (ablation sonuçsuz: +0,0031, 7/10; k=200'de küçük bilgi, yazılı).
+  3. 8 ms saat ızgarasındaki Aalto kullanıcıları dışarıda (eğitimde 538; kalan 15.462).
+  4. Pencere 10 tuş (10 hold + 9 flight), kırpma, log yok (log sonuçsuz: −0,0018, 4/10).
+  5. Eksik zamanlama: 0 + gösterge biti + eğitimde rastgele maskeleme q~U(0, 0,5); D8'de test edilecek.
+  6. Tek kaynaklı P×K batch; A3'te kaynaklar pencere sayısıyla orantılı (CA-159 ~%3).
+  7. Aalto: 15.462 kişinin hepsi.
+  8. Çift yönlü GRU 2×64, d=64, 8 boyutlu tuş gömmesi, prototip kaybı. `torch` 2.15 CPU eklendi.
+- **Yeni çıta:** öğrenmesiz kontrol satırı pooled AUC **0,8633** (baseline 0,8537). Fark +0,0096, 8/10:
+  eşiğe 0,002'den yakın → Karar 002 gereği **A/A daha çok çiftle tekrarlanmalı** ("geçici olarak gerçek").
+- Kod: `eval/compare.py` (Karar 002 kuralı), `verify/columns.py`, `verify/embedding.py`, `models/inputs.py`,
+  `scripts/feature_ablation.py`, `scripts/transform_ablation.py`. 210 test, lint temiz.
+- Wiki 07-11: skorlayıcılar, karar listesi, eksik zamanlama, encoder literatürü, sade anlatım.
 
-## Sıradaki adımlar: Faz 2, Embedding (`study/plan.md`)
+## Sıradaki adımlar
 
-1. Faz 2 planı `study/plans/part2-embedding.md` önerilir, kullanıcı onaylar. Kod ondan sonra yazılır.
-   **Planın ilk adımı (önerildi, kullanıcı onayı bekliyor):** dış verinin faydasını ölçecek ön-kayıtlı deney
-   protokolü, sonuç görülmeden yazılır. Gerekçe: veri aşaması yalnızca doğruluğu kanıtlar; fayda ancak CMU
-   dev-CV'de ölçülür, ve sonradan kurulan deney veriyi kazandıracak biçimde kurulabilir. İçeriği:
-   - kollar: yalnızca CMU / +Aalto / +CA-159 / +ikisi;
-   - eşit bütçe: aynı mimari, adım sayısı ve ayar araması;
-   - doz-yanıt: 0 / 1k / 5k / 20k Aalto kişisi;
-   - negatif kontrol: kişi etiketleri karıştırılmış Aalto (kazanç kimlikten mi, genel ritimden mi?);
-   - kısayol testi: Enter ve saat ızgarası maskelenince kazanç kalıyor mu;
-   - seed gürültüsü ve Karar 002 eşiği; "dış veriyi ne zaman bırakırız" kuralı.
-   Erken uyarı: en küçük model tek fold'da yalnızca-CMU ve +Aalto ile (kanıt değil, yalnızca yön).
-   Gün 1 baseline'ı çıtadır (pooled AUC 0,854). Dış veri onu değiştiremez: başka kişilerden öğrenmez, Aalto'da
-   `.tie5Roanl` yazan da yok.
-2. Faz 2'nin açacağı kararlar:
-   - pencere uzunluğu ve model girdisi dönüşümü (log/clip);
-   - NaN maskesini encoder nasıl okuyacak;
-   - Enter maskelensin mi;
-   - saat ızgarası: tüm kaynaklar ortak ızgaraya + jitter;
-   - batch'ler tek kaynaktan kurulsun;
-   - kaç Aalto kişisiyle eğitilecek (epoch süresi önce alt kümede ölçülür).
-3. Hipotezler: H7 (Aalto yalnızca ön-eğitim + ince ayarla yardım eder) ve H8 (CA-159 oturumları; sınırı
-   Karar 005'te). İlk öğrenilen modelde 3-5 seed; Karar 002'nin eşiği seed gürültüsüne göre güncellenir.
+1. Kullanıcıdan plan ve Karar 007 onayı.
+2. A/A tekrarı (daha çok çift) → kontrol satırı kararı.
+3. D2: dış veri pencereleri (10 tuş, ilk flight atılır, ızgara filtresi) + batch örnekleyici, testle.
+4. D3: encoder dev-CV hattı (sızıntı assert'i, aynı seed aynı skor, karışık-etiket kanaryası).
+5. D5: GRU A0, ayar ızgarası iç bölmede, 5 seed → seed eşiği (002 eki). Sonra pilot, sonra 007 koşuları.
+6. Tahminler açık: P9-P12 (007), P13 E1, P14 (A0 kontrol satırını geçemez), madde 5 tahmini.
 
 ## Açık, kullanıcı kararı bekleyen
 
-- **Anlat-geri:** Gün 1 parça 2-5 (S6-S10) ve Faz 1 (S11-S16, `study/interview.md`). Kullanıcı söyleyince.
-- **`main`:** Faz 0 ve Faz 1 `main`'de (ab8ad08, kullanıcı onayıyla). Faz 2 yeni dalda başlar.
-- **pyarrow** bağımlılığı plansız eklendi (parquet için). İstenirse CSV'ye dönülebilir.
-- **Aktif süre:** kullanıcı dolduracak.
-
-## İleriye dönük takipler
-
-- P3'ün nedeni ayrıştırılmadı; k=10'da en kötü kişi AUC 0,35 (oturum kayması hipotezi). UD = DD − H tam.
+- Plan + Karar 007 onayı. E2 (MLP) kapıdan sonraya: önerildi, açıkça onaylanmadı.
+- Anlat-geri: Gün 1 (S6-S10), Faz 1 (S11-S16). Kullanıcı söyleyince.
+- Aktif süre: kullanıcı dolduracak.
 
 ## Kullanıcı hakkında
 
-- Kısa, sade açıklama istiyor; uzun metin istemiyor. Bütünü kaçırmadan, aşırı derinleşmeden.
-- Kritik kararlarda bağımsız eleştirmen istiyor (005 ve 006'da yapıldı). Somut sayıyla anlatım iyi çalışıyor.
-- Kavram soruları için ayrı bir oturum kullanıyor; notlar wiki'ye işlenir.
+- Terimsiz, profesör gibi sade anlatım istiyor (2026-12-04): benzetme, kısa cümle, terimi açıklamadan kullanma.
+- "Neden yalnızca bu seçenekler?" diye soruyor: seçenekler literatürden, kaynakla gelir.
+- Kararları veriyle ve önceden yazılmış kuralla vermeyi seviyor; kritik kararlarda bağımsız eleştirmen.
 
 ## Bilinen ortam gerçekleri
 
-- 4 çekirdek, 15 GB RAM, GPU yok. Ham veri konteynerde: Aalto zip 1,57 GB, CA-159 12,6 MB. Yeni konteynerde
-  önce `make data data-external parse-external` çalıştırılır.
-- Commit'i lint'e `&&` ile bağla. Commit'lerde araç atfı yok. Ruff `docs/` altındaki markdown'u da biçimler.
-- CA-159 zip'indeki `.py` dosyası asla çalıştırılmaz. Arşivden okuyan Python `-I` ile çalışır.
+- 4 çekirdek, 15 GB RAM, GPU yok. Yeni konteynerde: `make setup data data-external parse-external` (~10 dk;
+  indirme yavaş), sonra `cd data && sha256sum -c checksums.sha256`. İndirme sırasında checksum dosyasının
+  satır sırası geçici olarak değişebilir; hash'ler aynı kalır.
+- Commit'i lint'e `&&` ile bağla. Ruff `docs/` altındaki markdown'u da biçimler.
+- CA-159 zip'indeki `.py` asla çalıştırılmaz; arşivden okuyan Python `-I` ile.

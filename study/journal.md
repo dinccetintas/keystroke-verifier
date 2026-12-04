@@ -117,3 +117,18 @@ olduğu gibi veriyoruz.
 
 - **Ek (aynı gün):** Kullanıcı onayıyla Faz 1 `main`'e alındı (ab8ad08). "origin/main güncel değil" notu
   yanlıştı: Gün 1 Bölüm B birleştirmesi (dc88e81) zaten `main`'deydi.
+
+## 2026-12-03 / 04 — Faz 2 (Embedding) başlangıcı: protokol ve girdi kararları
+
+- **Yapılan:** Faz 2 planı; Karar 007 (dış veri protokolü, ön-kayıt) + bağımsız eleştiri (12 bulgu; iki engelleyici:
+  ayar fold'u seçime sızıyordu, seed tabanı paylaşılan ön-eğitim gürültüsünü görmüyordu). Karar 008'in sekiz
+  maddesi kullanıcıyla tek tek verildi. Veri yeni konteynerde yeniden kuruldu, checksum'lar ve kart sayıları tuttu.
+- **Deneyler (dev-CV, `docs/experiments.md`):** Enter ablation sonuçsuz (+0,0031, 7/10), tahmin tuttu → Enter
+  çıktı. Girdi dönüşümü: log, kırpmaya göre sonuçsuz (−0,0018); k'lar ters yöne çekiyor. Öğrenmesiz kontrol
+  satırı baseline'ı geçti (+0,0096, 8/10) ama eşiğe yakın; A/A tekrarı gerekli. Tahminimin bu yarısı tutmadı.
+- **Kullanıcıdan öğrenilen:** karar vermek için bir düşünme düzeni istedi → beş soru (wiki 08). "Neden yalnızca iki
+  seçenek?" sorusu literatür taramasına götürdü (wiki 07, 09, 10). Terimli anlatımı anlamadı → sade anlatım (wiki 11).
+- **Hatalar:** ilk seçenek listeleri dar kaldı (skorlayıcı, saat ızgarası, mimari); "ızgara" iki anlamda kullanıldı;
+  kontrol satırının baseline'a katkısını "bedava" diye fazla iddialı sundum (birden çok şey değişiyor).
+- **Açık:** plan + 007 onayı; A/A tekrarı; D2'den itibaren kod.
+- **Aktif süre:** _doldur_
