@@ -144,6 +144,14 @@ show that learning helps; the baseline (0.854) stays the bar for the whole syste
 baseline to the control row changes several things at once (scorer, 19 inputs instead of 31,
 clipping, population standardisation), so it is not attributed to any one of them.
 
+*Amendment (2026-12-04, user's choice, before any encoder run):* the **encoder's** input is standardised by
+type, not by position: one mean and standard deviation for all holds and one for all flights, fitted on the
+training windows (CMU training half, plus external train users in external arms). A position has a fixed key
+only on CMU; in free text it does not, so per-position statistics would mean different things in different
+arms. Key differences are left to the key embedding. To keep the link "from the control row to the encoder
+only learning changes", a second no-learning row with the same by-type standardisation is computed and
+logged next to the control row.
+
 ## 5. Missing timings — accepted (2026-12-03): default below; each component stays only if the D8 test keeps it
 
 **Facts.** Inside a window, missing holds are 0.06% (Aalto), 0.01% (CA-159), 0% (CMU); the
