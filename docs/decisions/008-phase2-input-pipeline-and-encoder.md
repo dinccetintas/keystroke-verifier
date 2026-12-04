@@ -188,6 +188,11 @@ windows (median 186, 5 sessions); CMU 17 subjects per fold, 400 attempts each.
   (each CA-159 window would be seen about 33 times as often as an Aalto window, inviting memorisation
   of 124 people) and proportion to users (CA-159 at 0.8%, almost never seen). CA-159's own effect is
   measured by arm A2.
+- **Within a source, persons are drawn with equal chance** (user's choice, 2026-12-04, before D2). This is
+  the standard P×K sampler: the encoder learns from the number of identities, and a heavy typist does
+  not dominate. Cost: a light typist's windows repeat more often. Within a person, K different units
+  are drawn, then one window inside each unit. Only persons with at least K units can be drawn
+  (CA-159 has 3-5 sessions per person, Aalto 14-15 sentences), so K above 3 drops CA-159 persons.
 
 ## 7. Number of Aalto users — accepted (2026-12-03): all 15,462 after the grid filter
 
@@ -209,6 +214,9 @@ Sources and plain-language explanation: study notes, wiki 10 and 11.
   cost 0.9% relative in Type2Branch and raised EER from 6.76% to 8.97% in the KVC re-benchmark (arXiv
   2311.06000). On CMU every attempt has the same keys, so it carries no identity there; text
   memorisation is prevented by positives from different sentences (decision 007).
+- **Shifted: one bit per keystroke** (user's choice, 2026-12-04, before D2). The key embedding sees the
+  physical key (`r` for both `r` and `R`); a separate bit says whether it was typed shifted. The
+  vocabulary is fixed: 26 letters, 10 digits, 11 unshifted symbols, Space, Enter and UNK (50 keys).
 - **Loss: prototypical** (Snell et al., arXiv 1703.05175): a person's prototype is the mean of a few
   of their embeddings; a new embedding must lie closer to its owner's prototype than to others'. It
   mirrors the test (template from enrolment, distance of a new attempt) and adds no margin to tune,

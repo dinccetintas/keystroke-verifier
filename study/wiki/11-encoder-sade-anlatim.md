@@ -37,3 +37,21 @@ azar azar kaydırır. Bizim istediğimiz "aynı kişi yakın, farklı kişi uzak
 - **Ayar ızgarası (Karar 007):** denenecek ayar kombinasyonlarının tablosu. İki ayar × iki değer = 4 deneme:
   öğrenme hızı (model her adımda ağırlıklarını ne kadar büyük kaydırır) × adım sayısı (kaç kez kaydırır).
   Triplet seçilirse güvenlik payı üçüncü bir ayar olur; ya ızgara büyür ya da onu tahminle sabitleriz.
+
+## Pencere ve batch (D2, 2026-12-04)
+
+- **Pencere:** encoder'ın bir seferde okuduğu parça. CMU'da bir deneme Enter'sız 10 tuş, o yüzden dış
+  veride de 10 ardışık tuş alınır, hep aynı yazım parçasının (segment) içinden. Parçalar üst üste
+  binmez: 25 tuşluk bir segmentten iki pencere çıkar, kalan 5 tuş kullanılmaz. Her pencerede 10 basılı
+  kalma süresi (hold) ve tuşlar arasındaki 9 aralık (flight) var. Pencerenin ilk tuşundan önceki aralık
+  pencere dışındaki bir tuşa baktığı için atılır; CMU denemesinde de ilk tuşa gelen bir aralık yok.
+- **Batch:** modelin bir adımda baktığı küçük yığın. P kişi × K pencere: örneğin 32 kişiden 4'er pencere.
+  Böylece yığında hem "aynı kişi" çiftleri (aynı kişinin 4 penceresi) hem "farklı kişi" çiftleri olur;
+  prototip kaybı tam bunu ister.
+- **Neden bir kişinin K penceresi farklı cümlelerden (oturumlardan) gelir?** Aynı cümleden iki pencere
+  alsak model "aynı metin = aynı kişi" kısayolunu öğrenebilirdi. CMU'da herkes aynı metni yazıyor; o
+  kısayol orada işe yaramaz. Farklı cümle zorunluluğu, modeli metni değil yazış biçimini tanımaya iter.
+- **Kişiler eşit şansla seçilir:** çok yazan biri, az yazandan daha sık seçilmez. Model kimlik sayısından
+  öğrenir; bedeli, az yazanın pencereleri daha sık tekrar eder.
+- **Bir batch tek kaynak:** Aalto ile CA-159 aynı yığına girmez. Karışsalar model "hangi siteden geldi"
+  farkıyla kişileri ayırabilirdi; bu da CMU'da işe yaramayan bir kısayol.
