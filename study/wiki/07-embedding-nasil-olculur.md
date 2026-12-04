@@ -42,3 +42,17 @@ Bir skorlayıcı bir encoder'ı kayırabilir. Bu yüzden tek skorlayıcıyla yet
 **bir birincil skorlayıcı** (karar verir, önceden ilan edilir) + **ucuz bir tanı paneli** (embedding bir kez
 hesaplanır, skorlamak saniyeler sürer). Sıralama skorlayıcıya göre değişiyorsa bu bir bulgudur ve Faz 3'e girdi olur.
 Eğitim gerektiren skorlayıcılar (S-norm, PLDA, iki-sınıf) kohort ya da arka plan istediği için Faz 3'te.
+
+## MAP@R: kaynaktan doğrulanmış tanım (2026-12-04, D3 öncesi)
+
+Musgrave vd. 2020 (arXiv 2003.08505v3, §3.2, Denklem 3-4):
+
+- **R:** sorguyla aynı sınıftan referans sayısı ("let R be the total number of references that are the same
+  class as the query"). Sabit bir komşu sayısı değil; her sorgu için ayrı.
+- **Tek sorgu:** MAP@R = (1/R) · Σ_{i=1..R} P(i); i. sonuç doğruysa P(i) = i'deki kesinlik, değilse 0.
+- **Makalenin örneği (Tablo 3, R = 10):** yalnızca 1. doğru → %10; 1. ve 10. doğru → %12; 1. ve 2. doğru →
+  %20; hepsi doğru → %100. Kodun testi bu dört satır.
+- **Kaynağın söylemediği, bizim seçimimiz:** sorgu kendi referans kümesinden çıkarılır; referanslar aynı
+  doğrulama yarısının diğer denemeleridir. Her deneme bir kez sorgu olur, sonuç sorguların ortalaması.
+- **Neden panelde:** skorlayıcıdan bağımsız; "aynı kişinin denemeleri birbirine en yakın mı" sorusunu doğrudan
+  ölçer.
