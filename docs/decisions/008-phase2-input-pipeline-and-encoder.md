@@ -249,3 +249,32 @@ Sources and plain-language explanation: study notes, wiki 10 and 11.
 
 Untested in the literature: 10-keystroke sequences and fine-tuning on 17 identities. Prediction P14
 (plan) stands: the CMU-only encoder does not beat the control row.
+
+## 9. E1, the linear embedding (D4) — accepted (2026-12-04, user's choices, before any run)
+
+Sources and plain-language explanation: study notes, wiki 12 (quotes verified from the papers).
+
+- **Method: WCCN** (within-class covariance normalisation; Hatch et al. 2006; Dehak et al. 2011, Eq. 13-14).
+  On a fold's training half: W = mean over subjects of each subject's covariance around its own mean;
+  embedding x → (x − m)·B with B Bᵀ = W⁻¹ (Cholesky), m the training mean. No setting to tune.
+- **Input: the 19 encoder inputs** (10 holds, 9 UD flights, clipped; no Enter, item 2), standardised per
+  position on the training half. The 31 raw features were rejected: Enter is out of every encoder input,
+  and their rank is 21 (DD = H + UD), so W would be singular. On the 19 inputs W is well conditioned
+  (fold 0 training half: condition number 13.4), so no shrinkage.
+- **Second step, one change: LDA − WCCN.** LDA = WCCN followed by keeping the directions in which the
+  training subjects' means spread most (eigenvectors of the whitened between-subject covariance), **all
+  C − 1** of them (16 on a fold). It drops 3 of 19 directions. No setting to tune.
+- **Reference for "only learning changes":** the per-position no-learning row (0.8633). Without shrinkage
+  WCCN and LDA give Mahalanobis-type distances, which do not depend on column scaling. The baseline and
+  the by-type row are reported next to it.
+- **Deterministic:** no seeds; decision 002's A/A threshold (0.011, 8 of 10 folds) applies as it stands.
+
+**Predictions (written before the run):**
+- **P13 (plan, unchanged):** E1 beats the baseline at k = 10, not at k = 200 (inconclusive overall).
+  Read per k, descriptively: "beats at k" means the per-k 10-fold mean difference exceeds 0.011 and is
+  positive in at least 8 of 10 folds.
+- **P13b:** LDA − WCCN is inconclusive, with a point estimate within ±0.005. Reason: the 3 dropped
+  directions are chosen from only 17 subject means, so for new people they hold some noise and some
+  identity in unknown proportion.
+- **P13c (reason behind P13):** WCCN − per-position control row is larger at k = 10 than at k = 200, because
+  the pooled covariance stands in for what 10 enrolment attempts cannot estimate.
