@@ -1,7 +1,7 @@
 # 009 — Batch shape (P × K) and the loss that uses it
 
 - **Date:** 2026-12-04 (revised the same day after an independent review)
-- **Status:** proposed (pre-registration; no run before the user accepts it)
+- **Status:** accepted (2026-12-04), before any run
 - **Phase:** encoder
 
 ## Question

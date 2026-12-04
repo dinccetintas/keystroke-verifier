@@ -230,7 +230,7 @@ Sources and plain-language explanation: study notes, wiki 10 and 11.
   so the tuning grid stays at learning rate × steps. Rejected for the first step: triplet (adds a
   margin; Musgrave et al., arXiv 2003.08505, found newer losses only marginally better than classic
   ones) and ArcFace or set losses (used by the KVC leaders, more to explain).
-- *Amendment (2026-12-04, user's choice, pending decision 009's acceptance):* the loss is the **angular
+- *Amendment (2026-12-04, user's choice; decision 009 accepted 2026-12-04):* the loss is the **angular
   prototypical** form (Chung et al., arXiv 2003.11982, §2.2): one query per person, every prototype from
   the other K − 1 windows, cosine with learned scale and bias. Details and reasons: decision 009.
 - **Dependency:** PyTorch, CPU build.
