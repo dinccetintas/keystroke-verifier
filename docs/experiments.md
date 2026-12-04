@@ -104,3 +104,46 @@ Mean width of the per-fold 95% subject-bootstrap interval (pooled, 1000 replicat
 - MAP@R, control (by type): 0.4446 (0.0337).
 - by type minus per position: **-0.0079** pooled AUC (mean over k), positive in 3 of 10 folds, **inconclusive** (k = 10: -0.0187, k = 200: +0.0029; guardrail worsening: eer +0.0033, fnr@tnr0.99 +0.0147).
 - by type minus baseline: **+0.0017** pooled AUC (mean over k), positive in 6 of 10 folds, **inconclusive** (k = 10: -0.0107, k = 200: +0.0141; guardrail worsening: eer +0.0044, fnr@tnr0.99 -0.0773).
+
+## linear — E1 (WCCN) and E1b (LDA, all C − 1 directions) on the 19 encoder inputs (2026-12-04, commit `4fcb7c7`)
+
+- Command: `uv run python scripts/linear_embedding.py`. Decision 008, item 9. Fitted per fold on the training half (per-position standardisation, then WCCN or LDA with subject labels); deterministic. LDA kept [16] directions of 19.
+
+| arm | enroll_k | pooled AUC | pooled EER | pooled FNR@TNR99 |
+| --- | --- | --- | --- | --- |
+| baseline | 10 | 0.7924 (0.0201) | 0.2831 (0.0173) | 0.9653 (0.0190) |
+| baseline | 200 | 0.9150 (0.0125) | 0.1564 (0.0118) | 0.7105 (0.0542) |
+| control (per position) | 10 | 0.8004 (0.0275) | 0.2869 (0.0241) | 0.8311 (0.0365) |
+| control (per position) | 200 | 0.9262 (0.0127) | 0.1549 (0.0180) | 0.6605 (0.0980) |
+| E1 WCCN | 10 | 0.8607 (0.0196) | 0.2352 (0.0239) | 0.7487 (0.0525) |
+| E1 WCCN | 200 | 0.9436 (0.0101) | 0.1301 (0.0143) | 0.5923 (0.0819) |
+| E1b LDA | 10 | 0.8568 (0.0200) | 0.2398 (0.0246) | 0.7502 (0.0533) |
+| E1b LDA | 200 | 0.9403 (0.0106) | 0.1351 (0.0150) | 0.5996 (0.0811) |
+
+Diagnostic panel (pooled AUC, mean over k and folds; never used to select):
+
+| arm | mean_euclidean | centroid_cosine | scaled_manhattan | MAP@R |
+| --- | --- | --- | --- | --- |
+| control (per position) | 0.8633 | 0.8691 | 0.8597 | 0.4434 |
+| E1 WCCN | 0.9022 | 0.9102 | 0.8468 | 0.4547 |
+| E1b LDA | 0.8986 | 0.9070 | 0.8116 | 0.4506 |
+
+- E1 WCCN minus control (per position): **+0.0389** pooled AUC (mean over k), positive in 10 of 10 folds, **real** (k = 10: +0.0602, k = 200: +0.0175; guardrail worsening: eer -0.0383, fnr@tnr0.99 -0.0753).
+  - Per k: k = 10: +0.0602, 10/10 folds positive, beats: yes; k = 200: +0.0175, 10/10 folds positive, beats: yes.
+- E1 WCCN minus baseline: **+0.0485** pooled AUC (mean over k), positive in 10 of 10 folds, **real** (k = 10: +0.0683, k = 200: +0.0286; guardrail worsening: eer -0.0371, fnr@tnr0.99 -0.1674).
+  - Per k: k = 10: +0.0683, 10/10 folds positive, beats: yes; k = 200: +0.0286, 10/10 folds positive, beats: yes.
+- E1b LDA minus E1 WCCN: **-0.0036** pooled AUC (mean over k), positive in 1 of 10 folds, **inconclusive** (k = 10: -0.0039, k = 200: -0.0033; guardrail worsening: eer +0.0048, fnr@tnr0.99 +0.0044).
+  - Per k: k = 10: -0.0039, 2/10 folds positive, beats: no; k = 200: -0.0033, 0/10 folds positive, beats: no.
+- E1b LDA minus baseline: **+0.0449** pooled AUC (mean over k), positive in 10 of 10 folds, **real** (k = 10: +0.0644, k = 200: +0.0253; guardrail worsening: eer -0.0323, fnr@tnr0.99 -0.1630).
+  - Per k: k = 10: +0.0644, 10/10 folds positive, beats: yes; k = 200: +0.0253, 9/10 folds positive, beats: yes.
+- Check: the per-position control row recomputed through `score_fold` reproduces the "transform" entry
+  exactly (0.8004 / 0.9262), so the new path scores as the old one did.
+- Predictions (decision 008, item 9, written before the run):
+  - **P13 failed in its second half.** E1 beats the baseline at k = 10 (+0.0683, 10/10) as predicted, but
+    also at k = 200 (+0.0286, 10/10), where "not beat" was predicted.
+  - **P13b held:** LDA − WCCN −0.0036, inconclusive, within ±0.005. Note the sign: 1 of 10 folds positive,
+    0 of 10 at k = 200; the 3 dropped directions held more identity than noise for new people.
+  - **P13c held:** the gain over the control row is larger at k = 10 (+0.0602) than at k = 200 (+0.0175).
+- Consequence: E1 (WCCN, 0.9022) is the new bar for the whole system; by decision 002 the simpler model is kept
+  on ties, so an encoder must now beat E1, not only the baseline. P14 (A0 does not beat E1) is now a
+  prediction against 0.9022.
