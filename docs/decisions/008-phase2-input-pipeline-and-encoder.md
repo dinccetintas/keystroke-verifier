@@ -294,3 +294,12 @@ An independent auditor who saw only the code found no leakage (validation and ev
 reach any fitted quantity; checked by perturbing them) and confirmed the WCCN/LDA algebra against SciPy and
 scikit-learn. One reading note from the audit: "E1 − baseline" changes the inputs (31 → 19), the scorer and
 the transform together; only "E1 − control row" isolates learning.
+
+**Post-hoc control, shuffled labels (user's request, 2026-12-04, after the result; prediction written before
+its run).** Question: does WCCN's gain come from knowing who typed what, or only from undoing the correlation
+between columns? Arm: WCCN fitted with the training subjects' labels randomly permuted across the training
+attempts (`default_rng(0)` per fold). With random "classes", W becomes about the total covariance, so this arm is
+close to PCA whitening of the training half. Being post-hoc, it can explain E1's result but not change it.
+- **Prediction:** WCCN − shuffled is really better (> 0.011, at least 8 of 10 folds): identity labels matter.
+  Shuffled − per-position control row lies in [−0.02, +0.01], inconclusive or worse: whitening by the total
+  covariance also shrinks the directions in which people differ most.

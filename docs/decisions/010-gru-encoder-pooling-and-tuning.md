@@ -1,7 +1,7 @@
 # 010 — GRU encoder (A0): pooling, tuning grid and the C − B pooling test
 
 - **Date:** 2026-12-04
-- **Status:** proposed (user's choices of 2026-12-04 recorded; awaiting the user's acceptance of the whole record)
+- **Status:** accepted (2026-12-04): the user accepted the whole record, including the proposals
 - **Phase:** encoder
 
 ## Question
@@ -103,7 +103,10 @@ keystrokes? It is the one part of choice 1 without keystroke evidence.
 
 ## Decision
 
-To be filled on acceptance.
+Accepted by the user on 2026-12-04 as written: pooling C; grid A on the inner split drawn with
+`default_rng(2027)` (12 / 5); 3 seeds per configuration, highest seed-mean wins, with the tie rule towards
+the cheaper configuration; P16; the C − B test after the D6 pilot, with its prediction as written
+(inconclusive, C − B in [0, +0.01]). Changes from now on need a new record.
 
 ## Risks and follow-ups
 
