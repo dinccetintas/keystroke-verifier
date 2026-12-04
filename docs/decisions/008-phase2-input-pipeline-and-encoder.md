@@ -172,8 +172,24 @@ threshold.
 **Prediction:** training masking really helps (large gain at p ≥ 0.2); the indicator is inconclusive
 once masking is present, because the drops are random.
 
-## 6. Batches — open
+## 6. Batches — accepted (2026-12-03)
 
-## 7. Number of Aalto users — open
+Training data after the grid filter (item 3), train users only: Aalto 15,462 users, 742,776
+non-overlapping 10-keystroke windows (median 48 per user, 15 sentences); CA-159 124 users, 22,798
+windows (median 186, 5 sessions); CMU 17 subjects per fold, 400 attempts each.
+
+- Every batch holds one source (decision 005). A batch is P persons × K windows, so it holds both
+  same-person and different-person pairs; a person's windows come from different units (sentences,
+  sessions, attempts; decision 007).
+- **A3 mixes sources in proportion to their windows:** about 3% of batches are CA-159. Every window is
+  seen equally often, as if the sources were pooled, but no batch mixes them. Rejected: half and half
+  (each CA-159 window would be seen about 33 times as often as an Aalto window, inviting memorisation
+  of 124 people) and proportion to users (CA-159 at 0.8%, almost never seen). CA-159's own effect is
+  measured by arm A2.
+
+## 7. Number of Aalto users — accepted (2026-12-03): all 15,462 after the grid filter
+
+Pre-training steps are fixed (decision 007), so the user count changes passes per user, not compute.
+Fewer users are covered by the dose-response (124 and 1,000 users).
 
 ## 8. Encoder and loss — open
