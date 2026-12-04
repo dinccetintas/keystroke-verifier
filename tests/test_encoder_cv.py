@@ -12,7 +12,7 @@ from torch import nn
 from keystroke.data.cmu import load_cmu
 from keystroke.data.download import CMU_PATH
 from keystroke.eval.cv import SPLITS_PATH, Fold, folds, load_halves
-from keystroke.eval.encoder_cv import SCORERS, run_fold
+from keystroke.eval.encoder_cv import SCORERS, run_fold, training_rows
 from keystroke.models.sampler import PKSampler
 from keystroke.models.tensors import N_FEATURES, EncoderArrays, TimingScaler, encoder_arrays
 from keystroke.models.train import TrainConfig, embed, train_encoder
@@ -57,6 +57,8 @@ def test_a_validation_subject_in_training_is_refused(table, fold):
 
     with pytest.raises(ValueError, match="validation"):
         run_fold(table, leaky, ToyEncoder, CONFIG)
+    with pytest.raises(ValueError, match="validation"):
+        training_rows(table, leaky)
 
 
 @needs_cmu

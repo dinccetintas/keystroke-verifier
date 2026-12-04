@@ -67,8 +67,8 @@ class _CachedEmbedding:
         return np.stack([self._cache[key] for key in keys])
 
 
-def training_windows(table: pd.DataFrame, fold: Fold) -> Windows:
-    """Return the CMU windows of ``fold.train``, refusing any validation subject.
+def training_rows(table: pd.DataFrame, fold: Fold) -> pd.DataFrame:
+    """Return the CMU attempts of ``fold.train``, refusing any validation subject.
 
     Raises:
         ValueError: a validation subject would take part in training.
@@ -76,7 +76,20 @@ def training_windows(table: pd.DataFrame, fold: Fold) -> Windows:
     """
     if set(fold.train) & set(fold.val):
         raise ValueError("A validation subject is in the training half.")
-    windows = cmu_windows(table[table["subject"].isin(fold.train)])
+    rows = table[table["subject"].isin(fold.train)]
+    if set(rows["subject"]) & set(fold.val):
+        raise ValueError("A training attempt comes from a validation subject.")
+    return rows
+
+
+def training_windows(table: pd.DataFrame, fold: Fold) -> Windows:
+    """Return the CMU windows of ``fold.train``, refusing any validation subject.
+
+    Raises:
+        ValueError: a validation subject would take part in training.
+
+    """
+    windows = cmu_windows(training_rows(table, fold))
     if set(windows.subject) & set(fold.val):
         raise ValueError("A training window comes from a validation subject.")
     return windows
