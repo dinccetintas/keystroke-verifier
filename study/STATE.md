@@ -55,6 +55,6 @@ Kararlar: 007 (dış veri protokolü, ön-kayıt) ve 008 (girdi hattı, encoder)
   sonra `cd data && sha256sum -c checksums.sha256`.
 - Commit'i lint'e `&&` ile bağla. Ruff `docs/` altındaki markdown'u da biçimler.
 - Commit mesajında atıf/`Co-Authored-By` yok (CLAUDE.md); kimlik `dinccetintas`, e-posta önceki commit'lerdeki gibi.
-- `src/keystroke/eval/bootstrap.py` kök dizindeki `evaluate.py`.yi import eder: `scripts/` dışındaki geçici Python için `PYTHONPATH=.`.
+- `src/keystroke/eval/bootstrap.py` kök dizindeki `evaluate.py`'yi import eder: `scripts/` dışındaki geçici Python için `PYTHONPATH=.`.
 - A/A tek çift × fold: skor 0,7 sn, 1000'lik bootstrap 32 sn. Gerçek Aalto'da P×K batch 0,4 ms.
 - CA-159 zip'indeki `.py` asla çalıştırılmaz; arşivden okuyan Python `-I` ile.
