@@ -151,6 +151,10 @@ only on CMU; in free text it does not, so per-position statistics would mean dif
 arms. Key differences are left to the key embedding. To keep the link "from the control row to the encoder
 only learning changes", a second no-learning row with the same by-type standardisation is computed and
 logged next to the control row.
+Prediction (written before that row is run): by-type scaling loses each key's own scale, so the
+long-tailed flights weigh more; the by-type row is 0.005-0.015 below the per-position control row
+(10-fold mean pooled AUC over k), inconclusive or really worse. Either way it, not the per-position
+row, is the "only learning changes" reference for the encoder.
 
 ## 5. Missing timings — accepted (2026-12-03): default below; each component stays only if the D8 test keeps it
 
