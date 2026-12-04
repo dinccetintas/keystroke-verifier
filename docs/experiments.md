@@ -166,3 +166,27 @@ Diagnostic panel (pooled AUC, mean over k and folds; never used to select):
 - Projections (K = 4): one run of 500 steps ≈ 11 s, of 2000 steps ≈ 34 s. Grid of decision 010
   (12 runs) ≈ 4 min. Decision 007's A0 (50 runs) ≈ 28 min at 2000 steps. D5b (150 runs, steps × 4/K)
   ≈ 110 min at 2000 steps, inside its 2-hour cap but close; ≈ 30 min at 500.
+
+## linear-shuffled — post-hoc: WCCN with shuffled training labels (2026-12-04, commit `f201994`)
+
+- Command: `uv run python scripts/linear_shuffled.py`. Decision 008, item 9, post-hoc control; labels permuted across the training attempts with `default_rng(0)` per fold. Primary scorer.
+
+| arm | enroll_k | pooled AUC | pooled EER | pooled FNR@TNR99 |
+| --- | --- | --- | --- | --- |
+| control (per position) | 10 | 0.8004 (0.0275) | 0.2869 (0.0241) | 0.8311 (0.0365) |
+| control (per position) | 200 | 0.9262 (0.0127) | 0.1549 (0.0180) | 0.6605 (0.0980) |
+| E1 WCCN | 10 | 0.8607 (0.0196) | 0.2352 (0.0239) | 0.7487 (0.0525) |
+| E1 WCCN | 200 | 0.9436 (0.0101) | 0.1301 (0.0143) | 0.5923 (0.0819) |
+| WCCN, shuffled labels | 10 | 0.8467 (0.0106) | 0.2404 (0.0130) | 0.7720 (0.0466) |
+| WCCN, shuffled labels | 200 | 0.9481 (0.0076) | 0.1261 (0.0123) | 0.5293 (0.0680) |
+
+- E1 WCCN minus shuffled: **+0.0048** pooled AUC (mean over k), positive in 6 of 10 folds, **inconclusive** (k = 10: +0.0140, k = 200: -0.0044; guardrail worsening: eer -0.0006, fnr@tnr0.99 +0.0199).
+  - Per k: k = 10: +0.0140, 8/10 folds positive, beats: yes; k = 200: -0.0044, 2/10 folds positive, beats: no.
+- shuffled minus control (per position): **+0.0341** pooled AUC (mean over k), positive in 10 of 10 folds, **real** (k = 10: +0.0463, k = 200: +0.0219; guardrail worsening: eer -0.0376, fnr@tnr0.99 -0.0952).
+  - Per k: k = 10: +0.0463, 10/10 folds positive, beats: yes; k = 200: +0.0219, 10/10 folds positive, beats: yes.
+- Prediction (decision 008, item 9, post-hoc control, written before the run): **failed.** Predicted WCCN −
+  shuffled real and shuffled − control row in [−0.02, +0.01]. Observed the reverse: shuffled − control
+  +0.0341 (10/10, real); WCCN − shuffled +0.0048 (6/10, inconclusive).
+- Reading: about 88% of E1's gain over the control row (0.0341 of 0.0389) needs no identity labels. Whitening by
+  the training half's total covariance (close to PCA whitening) does it. Identity labels add little: +0.014 at
+  k = 10 (8/10), −0.004 at k = 200 (2/10). E1's verdict stands (this is post-hoc); its explanation changes.

@@ -84,3 +84,13 @@ when using LDA, and below 7% without LDA". Keystroke'ta WCCN hiç bulunamadı.
 5. **Ölçülen olgu (2026-12-04, fold 0 eğitim yarısı, 17 kişi × 400 = 6.800 deneme, 19 girdi, sütun bazlı
    standardize):** W'nin özdeğerleri 0,137-1,836, koşul sayısı 13,4. W iyi koşullu; küçülme gerekmiyor. Hatch'in
    α ayarı ve Ledoit-Wolf, 31 özellik (tekil W) seçilirse gündeme gelir.
+
+## Sonuç ve düzeltilen okuma (2026-12-04)
+
+WCCN, öğrenmesiz satırı +0,0389 geçti (gerçek). Ama etiketler karıştırılınca da +0,0341 kaldı: kazancın yaklaşık
+%88'i kimlik etiketine ihtiyaç duymuyor. Karışık etiketle "kişi içi" kovaryans toplam kovaryansa döner, yani bu
+kol PCA beyazlatmasına yakın. Sade dille: kazancı sağlayan şey "insanlar nasıl farklılaşır"ı öğrenmek değil,
+19 sütunun birbirini tekrar etmesini (örneğin basma ve geçiş süreleri arasındaki ilinti) uzaklıktan çıkarmak.
+Yukarıdaki "Bizim için okuma, madde 1"deki soru ("kişi içi gürültünün şekli ortak mı?") bu kanıtla
+cevaplanmadı: etiketin katkısı gürültü tabanının altında. **Ders:** öğrenilmiş bir modelin kazancını
+"öğrendiği şeye" bağlamadan önce etiketi bozan kontrolü koş.

@@ -303,3 +303,10 @@ close to PCA whitening of the training half. Being post-hoc, it can explain E1's
 - **Prediction:** WCCN − shuffled is really better (> 0.011, at least 8 of 10 folds): identity labels matter.
   Shuffled − per-position control row lies in [−0.02, +0.01], inconclusive or worse: whitening by the total
   covariance also shrinks the directions in which people differ most.
+- **Result (`docs/experiments.md`, entry "linear-shuffled", commit `f201994`): the prediction failed.**
+  Shuffled − control row +0.0341 (10 / 10, real); WCCN − shuffled +0.0048 (6 / 10, inconclusive; k = 10
+  +0.0140, k = 200 −0.0044). Most of E1's gain comes from decorrelating the 19 inputs with the training half's
+  covariance, which needs no labels; identity labels add an amount below the noise floor. E1 stays the bar
+  (post-hoc results do not change it), but the report must not say that E1's gain comes from learning who is
+  who. Follow-up, not run: whether the gain is decorrelation of holds with flights (structure of the timing
+  vector) rather than anything about people.
