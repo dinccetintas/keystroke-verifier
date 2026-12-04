@@ -134,3 +134,33 @@ olduğu gibi veriyoruz.
 - **Aktif süre:** _doldur_
 - **Ek (2026-12-04):** Kullanıcı planı ve Karar 007'yi onayladı (E2 kapıdan sonraya). Kod turu yeni oturumda
   başlar: bağlam çok doldu, devir STATE'ten.
+
+## 2026-12-04 — Faz 2: A/A tekrarı ve D2 (pencereler, batch örnekleyici)
+
+- **Yapılan:**
+  - A/A tekrarı. Önce kural ve tahmin Karar 002'ye ek olarak commit'lendi, sonra 200 çift koşuldu.
+  - D2: `models/windows.py` ve `models/sampler.py`, testle.
+  - Kullanıcının iki kararı Karar 008'e işlendi: kişiler eşit şansla, shift bir bit.
+- **Kullanıcı kararları:**
+  - Eşik = 3 × yeni sd. 200 çift, bootstrapsız: eşik sayısı için yalnızca nokta farkı gerekiyor, bootstrap 50 kat pahalı.
+  - P×K'de kişiler eşit şansla seçilir; shift tuş başına bir bit.
+- **Sonuç:**
+  - Yayılım 0,0027 → 0,0034, eşik 0,008 → 0,011.
+  - Kontrol satırı (+0,0096) artık **sonuçsuz**; çıta baseline. Karar 007, 008, rapor, wiki 05 ve mülakat notu güncellendi.
+- **Tahmin:**
+  - Yayılım tahmin aralığında çıktı (0,0022-0,0038).
+  - Eşik tahminden yüksek geldi (0,009-0,010 demiştim, 0,011).
+  - Kontrol satırı eğildiğim tarafa ("sonuçsuz") düştü.
+  - Fold korelasyonunun 8/10 oranını belirgin artıracağı tahmini zayıf çıktı: %5,8, bağımsız fold beklentisi %5,5.
+- **Öğrenilen:**
+  - 5 değerden hesaplanan yayılım kaba bir tahmindi; eşiğe yakın bir karar, ölçümün kendisini sağlamlaştırmayı gerektirdi.
+  - Kural katı: 200 A/A çiftinden yalnızca biri 0,0096'ya ulaştı, yine de karar "sonuçsuz". Bu bilinçli bir bedel.
+  - D2'de Karar 008'e yazılmış sayılar (742.776 pencere, 538 ızgara kullanıcısı) gerçek veride test olarak işe yaradı.
+- **Hatalar:**
+  - İlk commit'e araç atıf satırı koydum (CLAUDE.md yasaklıyor); push'tan önce düzelttim.
+  - CMU şifresini testte yanlış yazdım (`.tie5ronal`); test yakaladı, doğrusu `.tie5Roanl`.
+- **Açık:**
+  - EER korkuluğu artık şansın 1,4 katı (yeni karar gerekir).
+  - P ve K değerleri D3'ten önce.
+- **Sıradaki:** D3, yeni oturumda STATE'ten.
+- **Aktif süre:** _doldur_

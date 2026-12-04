@@ -1,57 +1,60 @@
 # Durum
 
-_Son güncelleme: 2026-12-04, Faz 2 (Embedding, brief Part 2) ortası: kararlar ve onaylar bitti, kod yeni oturumda._
+_Son güncelleme: 2026-12-04, Faz 2 (Embedding, brief Part 2): A/A tekrarı ve D2 bitti; sıradaki D3._
 
 ## Neredeyiz
 
 Faz 0 (ölçüm aleti) ve Faz 1 (veri) `main`'de. Faz 2 dalı: `claude/charming-cerf-ccui6l` (oturumun zorunlu dalı;
-CLAUDE.md'deki faz dalı adı yerine). Eval kişileri hiç yüklenmedi.
+CLAUDE.md'deki faz dalı adı yerine). Eval kişileri hiç yüklenmedi. Plan: `study/plans/part2-embedding.md` (onaylı).
+Kararlar: 007 (dış veri protokolü, ön-kayıt) ve 008 (girdi hattı, encoder) kabul.
 
-## Faz 2'de bu oturumda biten
+## Bu oturumda biten
 
-- Plan: `study/plans/part2-embedding.md` (D0-D10). **Onaylandı** (2026-12-04); E2 (MLP) kapıdan sonraya.
-- **Karar 007** (dış veri protokolü, ön-kayıt): bağımsız eleştiriyle 12 bulgu işlendi; kısayol testleri 008'e
-  devredildi. Birincil karşılaştırma A3 − A0; koşullu: karıştırılmış etiket, A1/A2, doz. **Kabul (2026-12-04)**,
-  hiçbir kol koşulmadan. Değişiklik yeni kayıt ister; protokol dışı koşu post-hoc.
-- **Karar 008 kabul** (sekiz madde, hepsi kullanıcıyla, beş soru listesiyle: wiki 08):
-  1. Skorlayıcı: L2-normalize, kayıt örneklerine ortalama Öklid; tanı paneli (merkez kosinüs, scaled
-     Manhattan, MAP@R); kontrol satırı.
-  2. Enter her girdiden çıkarıldı (ablation sonuçsuz: +0,0031, 7/10; k=200'de küçük bilgi, yazılı).
-  3. 8 ms saat ızgarasındaki Aalto kullanıcıları dışarıda (eğitimde 538; kalan 15.462).
-  4. Pencere 10 tuş (10 hold + 9 flight), kırpma, log yok (log sonuçsuz: −0,0018, 4/10).
-  5. Eksik zamanlama: 0 + gösterge biti + eğitimde rastgele maskeleme q~U(0, 0,5); D8'de test edilecek.
-  6. Tek kaynaklı P×K batch; A3'te kaynaklar pencere sayısıyla orantılı (CA-159 ~%3).
-  7. Aalto: 15.462 kişinin hepsi.
-  8. Çift yönlü GRU 2×64, d=64, 8 boyutlu tuş gömmesi, prototip kaybı. `torch` 2.15 CPU eklendi.
-- **Yeni çıta:** öğrenmesiz kontrol satırı pooled AUC **0,8633** (baseline 0,8537). Fark +0,0096, 8/10:
-  eşiğe 0,002'den yakın → Karar 002 gereği **A/A daha çok çiftle tekrarlanmalı** ("geçici olarak gerçek").
-- Kod: `eval/compare.py` (Karar 002 kuralı), `verify/columns.py`, `verify/embedding.py`, `models/inputs.py`,
-  `scripts/feature_ablation.py`, `scripts/transform_ablation.py`. 210 test, lint temiz.
-- Wiki 07-11: skorlayıcılar, karar listesi, eksik zamanlama, encoder literatürü, sade anlatım.
+- **A/A tekrarı (Karar 002, ek 1).** Kural ve tahmin koşudan önce commit'lendi (`00863fe`). 200 çift, bootstrapsız.
+  - Şans yayılımı (k ortalaması, 10 fold ortalaması, pooled AUC): 0,0027 → **0,0034**.
+  - **Eşik 0,008 → 0,011** (`eval/compare.py`). Karar 007'nin seed kuralı: `max(0,011, 3 × sd_seed)`.
+  - **Kontrol satırı − baseline (+0,0096, 8/10): sonuçsuz.** Resmi çıta baseline (0,8537) kalıyor. Kontrol satırı
+    (0,8633) öğrenmesiz referans olarak raporlanır; her encoder ikisiyle de karşılaştırılır.
+  - İlk 5 çift eski tabloyu birebir üretti. 8/10'a ulaşan yönlü çift oranı %5,8, bağımsız fold beklentisi %5,5.
+- **D2.**
+  - `models/windows.py`: 10 tuşluk örtüşmeyen pencereler, ilk flight atılır; 50 tuşluk sabit sözlük + shift biti;
+    8 ms ızgara filtresi; CMU denemesi = tek pencere (`cmu_inputs` ile birebir).
+  - `models/sampler.py`: `PKSampler` (kişiler eşit şansla, K farklı birim) ve `SourceMixer` (batch başına tek kaynak).
+  - Gerçek veride Karar 008 sayıları testle tuttu: Aalto 15.462 kişi, 538 ızgara, 742.776 pencere; CA-159 22.798.
+  - Kullanıcı kararları Karar 008'e işlendi: kişiler eşit şansla (madde 6), shift tuş başına bir bit (madde 8).
+- 235 test, lint temiz. Wiki 05 (yeni eşik) ve 11 (pencere ve batch) güncel.
 
 ## Sıradaki adımlar
 
-1. A/A tekrarı (daha çok çift) → kontrol satırı kararı.
-2. D2: dış veri pencereleri (10 tuş, ilk flight atılır, ızgara filtresi) + batch örnekleyici, testle.
-3. D3: encoder dev-CV hattı (sızıntı assert'i, aynı seed aynı skor, karışık-etiket kanaryası).
-4. D5: GRU A0, ayar ızgarası iç bölmede, 5 seed → seed eşiği (002 eki). Sonra pilot, sonra 007 koşuları.
-5. Tahminler açık: P9-P12 (007), P13 E1, P14 (A0 kontrol satırını geçemez), madde 5 tahmini.
+1. D3: encoder dev-CV hattı. Testle yazılacaklar: sızıntı assert'i, aynı seed aynı skor, karışık-etiket kanaryası.
+   Hatta ayrıca:
+   - girdi tensörü: kırpma, eğitim yarısı standardizasyonu, eksik = 0 + gösterge biti, eğitimde maskeleme
+     q~U(0, 0,5) (Karar 008 madde 5);
+   - tuş gömmesi ve shift biti.
+2. D3'ten önce kullanıcıya sorulacak: **P ve K değerleri.** K > 3 olursa 3 oturumlu CA-159 kişileri düşer;
+   K=4'te 1 Aalto kişisi de düşer. Ayar ızgarası yalnızca LR × adım olduğu için P ve K önceden sabitlenmeli.
+3. D5: GRU A0, ayar ızgarası iç bölmede, 5 seed → seed eşiği (002 eki). Sonra pilot, sonra 007 koşuları.
+4. Tahminler açık: P9-P12 (007), P13 E1, P14 (A0 kontrol satırını geçemez), madde 5 tahmini.
 
 ## Açık, kullanıcı kararı bekleyen
 
+- **EER korkuluğu:** sınır 0,005 eski EER yayılımının (0,0015) 3 katıydı; yeni yayılım 0,0036, sınır artık şansın
+  1,4 katı. Gerçek bir iyileşme şansla veto edilebilir. Ek 1 bunu bilerek değiştirmedi; değişiklik yeni karar ister.
 - Anlat-geri: Gün 1 (S6-S10), Faz 1 (S11-S16). Kullanıcı söyleyince.
 - Aktif süre: kullanıcı dolduracak.
 
 ## Kullanıcı hakkında
 
-- Terimsiz, profesör gibi sade anlatım istiyor (2026-12-04): benzetme, kısa cümle, terimi açıklamadan kullanma.
+- Terimsiz, profesör gibi sade anlatım istiyor: benzetme, kısa cümle, terimi açıklamadan kullanma.
 - "Neden yalnızca bu seçenekler?" diye soruyor: seçenekler literatürden, kaynakla gelir.
 - Kararları veriyle ve önceden yazılmış kuralla vermeyi seviyor; kritik kararlarda bağımsız eleştirmen.
 
 ## Bilinen ortam gerçekleri
 
-- 4 çekirdek, 15 GB RAM, GPU yok. Yeni konteynerde: `make setup data data-external parse-external` (~10 dk;
-  indirme yavaş), sonra `cd data && sha256sum -c checksums.sha256`. İndirme sırasında checksum dosyasının
-  satır sırası geçici olarak değişebilir; hash'ler aynı kalır.
+- 4 çekirdek, 15 GB RAM, GPU yok. Yeni konteynerde: `make setup data data-external parse-external` (~10 dk),
+  sonra `cd data && sha256sum -c checksums.sha256`.
 - Commit'i lint'e `&&` ile bağla. Ruff `docs/` altındaki markdown'u da biçimler.
+- Commit mesajında atıf/`Co-Authored-By` yok (CLAUDE.md); kimlik `dinccetintas`, e-posta önceki commit'lerdeki gibi.
+- `src/keystroke/eval/bootstrap.py` kök dizindeki `evaluate.py`.yi import eder: `scripts/` dışındaki geçici Python için `PYTHONPATH=.`.
+- A/A tek çift × fold: skor 0,7 sn, 1000'lik bootstrap 32 sn. Gerçek Aalto'da P×K batch 0,4 ms.
 - CA-159 zip'indeki `.py` asla çalıştırılmaz; arşivden okuyan Python `-I` ile.
