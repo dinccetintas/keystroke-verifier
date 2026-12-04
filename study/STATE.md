@@ -26,9 +26,11 @@ Plan: `study/plans/part2-embedding.md` (D5b eklendi). Kabul edilen kararlar: 007
 
 ## Sıradaki adımlar
 
-1. **D5:** GRU encoder (Karar 008 madde 8: çift yönlü 2×64, d=64, 8 boyutlu tuş gömmesi). Kodlamadan önce
-   kullanıcıya: GRU çıktısından tek vektöre geçiş (son durumlar mı, ortalama mı) ve öğrenme hızı × adım ızgarasının
-   değerleri (Karar 007: 2 × 2). Maliyet ölçümü, K=4 ayarı iç bölmede (12/5).
+0. **Düzeltme:** plan sırası D4 (E1 doğrusal, P13) → D5. Önceki STATE D4'ü atlamıştı. Kullanıcı karar verecek:
+   D4 önce mi (önerim), D5 önce mi?
+1. **D5:** GRU encoder (Karar 008 madde 8). İki seçenek kullanıcıya sunuldu (2026-12-04, wiki 10 son bölüm):
+   havuzlama (son durumlar / zaman ortalaması / ortalama+sd) ve öğrenme hızı × adım ızgarası (2 × 2).
+   [doğrulanmadı] işaretli kaynaklar karar kaydından önce PDF'ten okunacak. Maliyet ölçümü, K=4 ayarı iç bölmede.
 2. Sonra D6 pilot (adımları dondurur) → D5b (K deneyi, 2 saat sınırı) → 007 koşuları (A0 taze seed'lerle).
 3. Tahminler açık: P9-P12 (007), P13 E1, P14 (A0 öğrenmesiz satırı geçemez), P15 (009), madde 5 tahmini.
 

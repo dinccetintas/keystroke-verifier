@@ -69,3 +69,19 @@ değil skorlayıcının karşılaştırma biçimini eşlemesi gerektiğini öne 
   farklı. Hipotez onunla kurulabilirdi; kullanıcı yalnızca K seçmeyi tercih etti (Karar 009).
 - **Ders:** bir skorlayıcının "ne yaptığını" adından değil cebirinden oku. Aynı hata Karar 008'in skorlayıcı
   tablosunda da vardı; düzeltme notu düşüldü.
+
+## D5 öncesi: diziyi tek vektöre indirme ve öğrenme hızı (2026-12-04)
+
+arXiv HTML metinlerinden okundu. Chung ve Okabe tam metin. **[doğrulanmadı]** işaretliler kesik sayfanın
+özetinden geldi; karar kaydına girmeden önce PDF'ten tekrar okunacak.
+
+| Kaynak | Diziden tek vektöre | Optimizasyon |
+| --- | --- | --- |
+| Okabe vd. 2018 (1803.10963), konuşmacı | §2: "a pooling layer that converts variable-length frame-level features into a fixed-dimensional vector". Ortalama, istatistik (ortalama+sd), dikkatli ortalama, dikkatli istatistik karşılaştırıldı. EER %, SRE12 (Tablo 1): 2,57 / 1,58 / 1,99 / 1,47; VoxCeleb (Tablo 3): 4,70 / 4,19 / 4,52 / 3,85 | Belirtilmemiş |
+| Chung vd. 2020 (2003.11982), konuşmacı | §3.2: VGG-M-40'ta "temporal average pooling … mean of the features along the time domain"; Thin ResNet'te self-attentive pooling | §3.3: "Adam optimizer with an initial learning rate of 0.001 decreasing by 5% every 10 epochs"; 500 epoch |
+| Snell vd. 2017 (1703.05175) | Dizi değil (CNN) | §3.1: Adam, "initial learning rate of 10−3", her 2000 epizotta yarıya; CUB'da sabit 10−4 |
+| TypeNet (2101.05570), keystroke | Belirtilmemiş; §IV-B çıktı "1×128" | Dropout 0,5 + recurrent dropout 0,2 (doğrulandı). Adam, öğrenme hızı 0,05, 200 epoch **[doğrulanmadı]** |
+| Type2Branch (2405.01088), keystroke | GRU dalının indirgemesi belirtilmemiş; evrişim dalı global ortalama havuzlama, iki dal birleşip 3 yoğun katman **[doğrulanmadı]** | Adam, 10−4, takvim yok, 18 epoch **[doğrulanmadı]** |
+
+**Bulunamayan:** keystroke'ta "son durum" ile "zaman ortalaması" karşılaştırması. Okabe'nin sıralaması
+yüzlerce çerçeveli konuşmada; 10 adımda sd'nin ne kadar bilgi taşıdığı açık soru (bizim hipotez adayımız).

@@ -177,3 +177,7 @@ olduğu gibi veriyoruz.
   sonuçsuz; tahmin tuttu. **Hatalar:** lint kapısını `| tail` ile bozdum, bir hata commit'e girdi (düzeltildi);
   kayıp testindeki bir örnek amaçladığını sınamıyordu (düzeltildi); bazı test+kod çiftlerini aynı anda yazdım,
   TDD sırası gevşedi; açısal prototip kavramı wiki'ye koddan sonra yazıldı.
+- **Ek (aynı gün): durum soruları ve D5 kaynakları.** Kullanıcı ölçümlerin encoder'la mı yapıldığını sordu:
+  hayır, gerçek veride henüz eğitilmiş encoder yok; ölçümler öğrenmesiz satırlar ve A/A. Durumu dosyalardan
+  toplarken buldum: STATE'te "sıradaki D5" yazmıştım, plan D4 (E1 doğrusal) diyor; düzeltildi, sıra
+  kullanıcıya soruldu. Havuzlama ve öğrenme hızı kaynakları wiki 10'a yazıldı (bir kısmı doğrulanmadı).
