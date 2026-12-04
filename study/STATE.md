@@ -31,8 +31,9 @@ Kararlar: 007 (dış veri protokolü, ön-kayıt) ve 008 (girdi hattı, encoder)
    - girdi tensörü: kırpma, eğitim yarısı standardizasyonu, eksik = 0 + gösterge biti, eğitimde maskeleme
      q~U(0, 0,5) (Karar 008 madde 5);
    - tuş gömmesi ve shift biti.
-2. D3'ten önce kullanıcıya sorulacak: **P ve K değerleri.** K > 3 olursa 3 oturumlu CA-159 kişileri düşer;
-   K=4'te 1 Aalto kişisi de düşer. Ayar ızgarası yalnızca LR × adım olduğu için P ve K önceden sabitlenmeli.
+2. **Karar 009 (önerildi, kabul bekliyor):** P = 128 / K (CMU'da P = 12); K deneyi D5b'de A0 ile, K ∈ {2, 4, 11},
+   varsayılan 4. Kendi hipotezimiz H-shot: "shot" kayıt sayısıyla değil skorlayıcının karşılaştırma biçimiyle
+   eşlenmeli (P15-P16). Literatür: wiki 10. Kabulden önce bağımsız eleştiri önerildi.
 3. D5: GRU A0, ayar ızgarası iç bölmede, 5 seed → seed eşiği (002 eki). Sonra pilot, sonra 007 koşuları.
 4. Tahminler açık: P9-P12 (007), P13 E1, P14 (A0 kontrol satırını geçemez), madde 5 tahmini.
 
