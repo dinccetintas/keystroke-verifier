@@ -1,6 +1,6 @@
 # Durum
 
-_Son güncelleme: 2026-12-04, Faz 2 (Embedding, brief Part 2) ortası: kararlar bitti, kod sırada._
+_Son güncelleme: 2026-12-04, Faz 2 (Embedding, brief Part 2) ortası: kararlar ve onaylar bitti, kod yeni oturumda._
 
 ## Neredeyiz
 
@@ -9,10 +9,10 @@ CLAUDE.md'deki faz dalı adı yerine). Eval kişileri hiç yüklenmedi.
 
 ## Faz 2'de bu oturumda biten
 
-- Plan: `study/plans/part2-embedding.md` (D0-D10). **Kullanıcı onayı bekliyor** (kararlar plan içinden verildi).
+- Plan: `study/plans/part2-embedding.md` (D0-D10). **Onaylandı** (2026-12-04); E2 (MLP) kapıdan sonraya.
 - **Karar 007** (dış veri protokolü, ön-kayıt): bağımsız eleştiriyle 12 bulgu işlendi; kısayol testleri 008'e
-  devredildi. Birincil karşılaştırma A3 − A0; koşullu: karıştırılmış etiket, A1/A2, doz. **Durum: proposed,
-  kullanıcı onayı bekliyor.**
+  devredildi. Birincil karşılaştırma A3 − A0; koşullu: karıştırılmış etiket, A1/A2, doz. **Kabul (2026-12-04)**,
+  hiçbir kol koşulmadan. Değişiklik yeni kayıt ister; protokol dışı koşu post-hoc.
 - **Karar 008 kabul** (sekiz madde, hepsi kullanıcıyla, beş soru listesiyle: wiki 08):
   1. Skorlayıcı: L2-normalize, kayıt örneklerine ortalama Öklid; tanı paneli (merkez kosinüs, scaled
      Manhattan, MAP@R); kontrol satırı.
@@ -31,16 +31,14 @@ CLAUDE.md'deki faz dalı adı yerine). Eval kişileri hiç yüklenmedi.
 
 ## Sıradaki adımlar
 
-1. Kullanıcıdan plan ve Karar 007 onayı.
-2. A/A tekrarı (daha çok çift) → kontrol satırı kararı.
-3. D2: dış veri pencereleri (10 tuş, ilk flight atılır, ızgara filtresi) + batch örnekleyici, testle.
-4. D3: encoder dev-CV hattı (sızıntı assert'i, aynı seed aynı skor, karışık-etiket kanaryası).
-5. D5: GRU A0, ayar ızgarası iç bölmede, 5 seed → seed eşiği (002 eki). Sonra pilot, sonra 007 koşuları.
-6. Tahminler açık: P9-P12 (007), P13 E1, P14 (A0 kontrol satırını geçemez), madde 5 tahmini.
+1. A/A tekrarı (daha çok çift) → kontrol satırı kararı.
+2. D2: dış veri pencereleri (10 tuş, ilk flight atılır, ızgara filtresi) + batch örnekleyici, testle.
+3. D3: encoder dev-CV hattı (sızıntı assert'i, aynı seed aynı skor, karışık-etiket kanaryası).
+4. D5: GRU A0, ayar ızgarası iç bölmede, 5 seed → seed eşiği (002 eki). Sonra pilot, sonra 007 koşuları.
+5. Tahminler açık: P9-P12 (007), P13 E1, P14 (A0 kontrol satırını geçemez), madde 5 tahmini.
 
 ## Açık, kullanıcı kararı bekleyen
 
-- Plan + Karar 007 onayı. E2 (MLP) kapıdan sonraya: önerildi, açıkça onaylanmadı.
 - Anlat-geri: Gün 1 (S6-S10), Faz 1 (S11-S16). Kullanıcı söyleyince.
 - Aktif süre: kullanıcı dolduracak.
 

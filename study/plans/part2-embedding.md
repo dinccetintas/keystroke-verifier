@@ -20,9 +20,9 @@ iş ancak bir karara cevap veriyorsa.
 
 ## Kullanıcı kapıları
 
-1. Bu plan + **Karar 007** (ön-kayıtlı dış veri protokolü). Kod ondan sonra.
-2. Faz 2 açık kararları (aşağıda). Kodlanmadan önce.
-3. Yeni bağımlılık: `torch` (CPU). Gerekçe: dizi encoder'ı ve metrik kaybı.
+1. Bu plan + **Karar 007** (ön-kayıtlı dış veri protokolü). ✅ Onaylandı (2026-12-04); E2 kapıdan sonraya.
+2. Faz 2 açık kararları (aşağıda). ✅ Karar 008, hepsi verildi (2026-12-04).
+3. Yeni bağımlılık: `torch` (CPU). ✅ Eklendi (2.15).
 4. Seed tabanı ölçülünce Karar 002'ye ek (eşik). Dış veri kollarından önce.
 
 ## Basamaklar (her biri tek şeyi değiştirir)

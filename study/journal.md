@@ -132,3 +132,5 @@ olduğu gibi veriyoruz.
   kontrol satırının baseline'a katkısını "bedava" diye fazla iddialı sundum (birden çok şey değişiyor).
 - **Açık:** plan + 007 onayı; A/A tekrarı; D2'den itibaren kod.
 - **Aktif süre:** _doldur_
+- **Ek (2026-12-04):** Kullanıcı planı ve Karar 007'yi onayladı (E2 kapıdan sonraya). Kod turu yeni oturumda
+  başlar: bağlam çok doldu, devir STATE'ten.

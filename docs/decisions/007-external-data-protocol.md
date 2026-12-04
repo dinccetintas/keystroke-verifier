@@ -1,8 +1,8 @@
 # 007 — Pre-registered protocol: does external data help on CMU dev-CV?
 
 - **Date:** 2026-12-03
-- **Status:** proposed, revised after one independent review (written before any encoder was trained;
-  no arm has been run)
+- **Status:** accepted (2026-12-04), after one independent review and amendments from decision 008;
+  written and accepted before any encoder was trained (no arm has been run)
 - **Phase:** encoder
 
 ## Question
@@ -152,7 +152,8 @@ counts, seed pairings and intervals.
 
 ## Decision
 
-Pending user approval of this protocol.
+Accepted by the user on 2026-12-04, as written above. Changes from now on need a new record;
+any run outside this protocol is logged as post-hoc.
 
 ## Review record
 
