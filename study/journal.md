@@ -181,3 +181,6 @@ olduğu gibi veriyoruz.
   hayır, gerçek veride henüz eğitilmiş encoder yok; ölçümler öğrenmesiz satırlar ve A/A. Durumu dosyalardan
   toplarken buldum: STATE'te "sıradaki D5" yazmıştım, plan D4 (E1 doğrusal) diyor; düzeltildi, sıra
   kullanıcıya soruldu. Havuzlama ve öğrenme hızı kaynakları wiki 10'a yazıldı (bir kısmı doğrulanmadı).
+- **Ek (aynı gün): D5 kararları.** Kullanıcı: önce D4, sonra D5; havuzlama C (ortalama + sd), ızgara A.
+  Kullanıcı sd'nin sızıntı olup olmadığını sordu: değil, yalnızca pencerenin kendi adımlarından hesaplanıyor;
+  asıl risk eksik zamanlamalarla kayması (D8'de sınanır). Karar 010 D5 başında yazılacak.

@@ -26,11 +26,13 @@ Plan: `study/plans/part2-embedding.md` (D5b eklendi). Kabul edilen kararlar: 007
 
 ## Sıradaki adımlar
 
-0. **Düzeltme:** plan sırası D4 (E1 doğrusal, P13) → D5. Önceki STATE D4'ü atlamıştı. Kullanıcı karar verecek:
-   D4 önce mi (önerim), D5 önce mi?
-1. **D5:** GRU encoder (Karar 008 madde 8). İki seçenek kullanıcıya sunuldu (2026-12-04, wiki 10 son bölüm):
-   havuzlama (son durumlar / zaman ortalaması / ortalama+sd) ve öğrenme hızı × adım ızgarası (2 × 2).
-   [doğrulanmadı] işaretli kaynaklar karar kaydından önce PDF'ten okunacak. Maliyet ölçümü, K=4 ayarı iç bölmede.
+0. **D4 (E1 doğrusal, P13)** — kullanıcı kararı: önce D4, sonra D5 (2026-12-04). Yeni oturum D4'le başlar.
+1. **D5:** GRU encoder (Karar 008 madde 8). Kullanıcı kararları (2026-12-04), D5 başında Karar 010'a yazılacak:
+   - Havuzlama **C: zaman ortalaması + standart sapma** (Okabe 1803.10963) → doğrusal katman → d=64.
+     Sızıntı değil (yalnızca pencerenin kendi 10 adımı). Riskler: sd eksik zamanlama oranıyla kayabilir (D8 sınar);
+     sqrt'ta küçük taban (gradyan sonsuzluğu). Önerilen sonraki tek-değişkenli deney: C eksi B (yalnızca ortalama).
+   - Izgara **A:** öğrenme hızı {0,001; 0,0003} × adım {500; 2000}, iç bölmede (12/5), K=4.
+   - Wiki 10'daki [doğrulanmadı] kaynaklar Karar 010'dan önce PDF'ten okunur.
 2. Sonra D6 pilot (adımları dondurur) → D5b (K deneyi, 2 saat sınırı) → 007 koşuları (A0 taze seed'lerle).
 3. Tahminler açık: P9-P12 (007), P13 E1, P14 (A0 öğrenmesiz satırı geçemez), P15 (009), madde 5 tahmini.
 
