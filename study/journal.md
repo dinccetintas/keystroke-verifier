@@ -170,3 +170,10 @@ olduğu gibi veriyoruz.
   hata düzeltildi). Kullanıcı kararları: hipotez bırakıldı, yalnızca K seçilir; kayıp açısal prototip; tek ayar,
   eşit pencere. Karar 009 revize, kabul bekliyor. **Hata:** skorlayıcının ne yaptığını cebirinden değil adından
   okudum; iki karar kaydına sızdı.
+- **Ek (aynı gün): Karar 009 kabul, D3.** Kullanıcı kararları: standardizasyon türe göre (+ öğrenmesiz satır).
+  D3 kodu: girdi tensörleri, açısal prototip kaybı, eğitim döngüsü, MAP@R (Musgrave Tablo 3 ile test),
+  `run_fold`. Kanarya beklenmedik biçimde 0,44 verdi; hipotez (tekrar sırası) tek deneyle doğrulandı:
+  brief protokolünde sahteler yalnızca 1-10. tekrarlardan. Karar 001'e not. Türe göre öğrenmesiz satır −0,0079,
+  sonuçsuz; tahmin tuttu. **Hatalar:** lint kapısını `| tail` ile bozdum, bir hata commit'e girdi (düzeltildi);
+  kayıp testindeki bir örnek amaçladığını sınamıyordu (düzeltildi); bazı test+kod çiftlerini aynı anda yazdım,
+  TDD sırası gevşedi; açısal prototip kavramı wiki'ye koddan sonra yazıldı.

@@ -55,3 +55,20 @@ azar azar kaydırır. Bizim istediğimiz "aynı kişi yakın, farklı kişi uzak
   öğrenir; bedeli, az yazanın pencereleri daha sık tekrar eder.
 - **Bir batch tek kaynak:** Aalto ile CA-159 aynı yığına girmez. Karışsalar model "hangi siteden geldi"
   farkıyla kişileri ayırabilirdi; bu da CMU'da işe yaramayan bir kısayol.
+
+## D3'te kurulanlar, sade (2026-12-04)
+
+- **Açısal prototip kaybı:** batch'teki her kişinin K penceresinden sonuncusu "soru", kalanların ortalaması
+  "prototip". Model her soruyu kendi kişisinin prototipine, diğerlerininkinden daha **aynı yönde** koymaya
+  zorlanır (kosinüs: iki ok arasındaki açı). Ölçek w ve kayma b de öğrenilir: w, "ne kadar emin olunca
+  ödüllendireyim" ayarını modelin kendisi bulsun diye. Bütün prototipler aynı sayıda pencereden kurulur; ilk
+  taslakta öyle değildi ve geometri yüzünden yanlış kişiler yakın görünüyordu (Karar 009 eleştirisi).
+- **Türe göre standardizasyon:** tüm hold'lar tek bir ortalama/sd ile, tüm flight'lar tek bir ortalama/sd ile
+  ölçeklenir. "3. kutu = i tuşu" yalnızca CMU'da doğru; serbest metinde değil. Tuşlar arasındaki farkı tuş
+  gömmesi öğrenir. Bedeli ölçüldü: öğrenmesiz satır −0,008 (sonuçsuz), k=10'da kayıp, k=200'de kazanç.
+- **Eksik değer:** 0 (ortalama) + "bu eksikti" biti. Eğitimde her pencere rastgele bir oranda (0-%50)
+  zamanlamasını kaybeder; model eksikle yaşamayı öğrenir.
+- **Kanarya ve bulduğu şey:** doğrulama kişilerinin kimlikleri karıştırılınca AUC 0,5 olmalıydı; 0,44 çıktı.
+  Sebep hat değil, brief'in protokolü: sahte denemeler her oturumun ilk 10 tekrarından, gerçekler 1-50'den.
+  İlk tekrarlar "ısınma" anı ve kaydın ilk 10 tekrarına benziyor. Gerçek denemeler de 1-10 ile sınırlanınca
+  AUC 0,50'ye döndü. Ders: bir kanaryanın beklentisi de hipotezdir; sapınca önce açıklamayı sına.
