@@ -86,3 +86,21 @@ Mean width of the per-fold 95% subject-bootstrap interval (pooled, 1000 replicat
 - Pairs 0-4 reproduce the 5-pair entry above exactly.
 - Consequence (decision 002, amendment 1): the threshold becomes 0.011, and the "transform" entry's
   clip minus baseline (+0.0096, 8 / 10), logged there as real, is **inconclusive** under it.
+
+## control-by-type — the encoder's input scaled by type, no learning (2026-12-04, commit `71bfb70`)
+
+- Command: `uv run python scripts/control_by_type.py`. 19 inputs (no Enter), clipped; primary scorer. Decision 008, item 4 amendment.
+
+| arm | enroll_k | pooled AUC | pooled EER | pooled FNR@TNR99 |
+| --- | --- | --- | --- | --- |
+| baseline | 10 | 0.7924 (0.0201) | 0.2831 (0.0173) | 0.9653 (0.0190) |
+| baseline | 200 | 0.9150 (0.0125) | 0.1564 (0.0118) | 0.7105 (0.0542) |
+| control (per position) | 10 | 0.8004 (0.0275) | 0.2869 (0.0241) | 0.8311 (0.0365) |
+| control (per position) | 200 | 0.9262 (0.0127) | 0.1549 (0.0180) | 0.6605 (0.0980) |
+| control (by type) | 10 | 0.7817 (0.0334) | 0.3019 (0.0272) | 0.8489 (0.0410) |
+| control (by type) | 200 | 0.9291 (0.0116) | 0.1464 (0.0131) | 0.6723 (0.0972) |
+
+- MAP@R, control (per position): 0.4434 (0.0349).
+- MAP@R, control (by type): 0.4446 (0.0337).
+- by type minus per position: **-0.0079** pooled AUC (mean over k), positive in 3 of 10 folds, **inconclusive** (k = 10: -0.0187, k = 200: +0.0029; guardrail worsening: eer +0.0033, fnr@tnr0.99 +0.0147).
+- by type minus baseline: **+0.0017** pooled AUC (mean over k), positive in 6 of 10 folds, **inconclusive** (k = 10: -0.0107, k = 200: +0.0141; guardrail worsening: eer +0.0044, fnr@tnr0.99 -0.0773).

@@ -19,9 +19,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # evaluate.py at t
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from dev_baseline import LOG, commit_id  # noqa: E402
-from evaluate import evaluate  # noqa: E402
 from transform_ablation import describe, features  # noqa: E402
 
+from evaluate import evaluate  # noqa: E402
 from keystroke.data.cmu import TIMING_COLUMNS, load_cmu  # noqa: E402
 from keystroke.eval.compare import POOLED, compare_arms  # noqa: E402
 from keystroke.eval.cv import SPLITS_PATH, folds, load_halves  # noqa: E402
