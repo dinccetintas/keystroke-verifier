@@ -1,7 +1,7 @@
 # 008 — Phase 2 choices: scorer, input pipeline, encoder
 
 - **Date:** 2026-12-03
-- **Status:** proposed; items are accepted one by one with the user (marked below)
+- **Status:** accepted (2026-12-04); every item decided with the user, item 5 pending its D8 test
 - **Phase:** encoder
 
 ## Question
@@ -192,4 +192,28 @@ windows (median 186, 5 sessions); CMU 17 subjects per fold, 400 attempts each.
 Pre-training steps are fixed (decision 007), so the user count changes passes per user, not compute.
 Fewer users are covered by the dose-response (124 and 1,000 users).
 
-## 8. Encoder and loss — open
+## 8. Encoder, key identity and loss — accepted (2026-12-04)
+
+Sources and plain-language explanation: study notes, wiki 10 and 11.
+
+- **Encoder: bidirectional GRU, 2 layers × 64 units, embedding d = 64.** It applies the same reading
+  rule at every position, so a habit learned from free text (Aalto) can be recognised anywhere in the
+  CMU password. Evidence: TypeNet (arXiv 2101.05570) found little gain beyond 2 recurrent layers × 128
+  units; the Type2Branch ablation (arXiv 2405.01088, single runs) found convolution-only clearly
+  worse and one-directional recurrence worse. Rejected: an MLP over the 40 inputs (one weight per
+  position: suits CMU's fixed keys but cannot carry position-free habits from free text); a 1D CNN
+  (worse in the only ablation found).
+- **Key identity: a small learned key embedding (8 dimensions).** Evidence is mixed: removing key codes
+  cost 0.9% relative in Type2Branch and raised EER from 6.76% to 8.97% in the KVC re-benchmark (arXiv
+  2311.06000). On CMU every attempt has the same keys, so it carries no identity there; text
+  memorisation is prevented by positives from different sentences (decision 007).
+- **Loss: prototypical** (Snell et al., arXiv 1703.05175): a person's prototype is the mean of a few
+  of their embeddings; a new embedding must lie closer to its owner's prototype than to others'. It
+  mirrors the test (template from enrolment, distance of a new attempt) and adds no margin to tune,
+  so the tuning grid stays at learning rate × steps. Rejected for the first step: triplet (adds a
+  margin; Musgrave et al., arXiv 2003.08505, found newer losses only marginally better than classic
+  ones) and ArcFace or set losses (used by the KVC leaders, more to explain).
+- **Dependency:** PyTorch, CPU build.
+
+Untested in the literature: 10-keystroke sequences and fine-tuning on 17 identities. Prediction P14
+(plan) stands: the CMU-only encoder does not beat the control row.
