@@ -205,3 +205,10 @@ olduğu gibi veriyoruz.
   uyarısı yakaladı. Kayıttaki commit kimliği koşudan önce commit edilen koda işaret ediyor.
 - **Açık:** Karar 010'daki iç bölme kuralı, seed sayısı, eşitlik kuralı ve C − B tahmini benim önerim, kullanıcı
   onayı bekliyor.
+- **Ek (aynı gün): Karar 010 kabul, etiket kontrolü, ızgara.** Kullanıcı Karar 010'u önerilerimle onayladı ve
+  etiket karıştırma kontrolünü istedi. Tahmini koşudan önce yazdım ("etiketler önemli"); **tutmadı**: karışık
+  etiketli WCCN kazancın %88'ini koruyor. D4 için yukarıda yazdığım okuma ("ortak kovaryans yapısı") bu kanıtla
+  zayıfladı; 008 ve wiki 12'de düzeltildi. Ders: kazancı "öğrenilen şeye" bağlamadan etiket kontrolünü koş.
+  İç bölme ızgaradan önce commit edildi; ızgara 500 adım / 0,0003'ü seçti. Seed yayılımı yapılandırmalar arası
+  farkla aynı büyüklükte. **Süreç:** seçim kuralının testi ve kodu aynı komutta yazıldı (test önce ama kırmızısı
+  görülmedi); lint kapısı iki kez durdurdu, her seferinde düzeltilip yeniden geçti.
