@@ -113,3 +113,17 @@ the cheaper configuration; P16; the C − B test after the D6 pilot, with its pr
 - The grid is chosen on 5 validation subjects; its choice is noisy. The tie rule and the 3 seeds limit
   how much one lucky configuration can win by.
 - The C − B test and D8 interact (above).
+
+## Result of the grid (2026-12-04, `docs/experiments.md`, entry "gru-grid", commit `ecb33b9`)
+
+| steps | lr | seed-mean AUC (inner, 5 subjects) | seed sd |
+| --- | --- | --- | --- |
+| 500 | 0.001 | 0.9103 | 0.0120 |
+| **500** | **0.0003** | **0.9198** | 0.0063 |
+| 2000 | 0.001 | 0.9136 | 0.0052 |
+| 2000 | 0.0003 | 0.9154 | 0.0224 |
+
+**Chosen: 500 steps, learning rate 0.0003** (highest seed-mean; no cheaper configuration within one seed sd).
+It is frozen for D5b and decision 007's A0 unless the D6 pilot changes the step count (decision 007 allows
+that for compute only). P16 held in part (losses always fell; at lr 0.0003 the 2000-step runs scored lower,
+within the margin). The inner AUCs are not comparable with the 10-fold numbers.

@@ -190,3 +190,41 @@ Diagnostic panel (pooled AUC, mean over k and folds; never used to select):
 - Reading: about 88% of E1's gain over the control row (0.0341 of 0.0389) needs no identity labels. Whitening by
   the training half's total covariance (close to PCA whitening) does it. Identity labels add little: +0.014 at
   k = 10 (8/10), −0.004 at k = 200 (2/10). E1's verdict stands (this is post-hoc); its explanation changes.
+
+## gru-grid — decision 010 grid on the inner split (2026-12-04, commit `ecb33b9`)
+
+- Command: `uv run python scripts/gru_grid.py`. A0 (CMU only), GRU 2 × 64 bidirectional, pooling C, P = 12, K = 4, Adam, seeds [0, 1, 2]. Train: 12 inner subjects; score: 5 inner-validation subjects (`configs/inner_split.json`), primary scorer, pooled AUC.
+
+| steps | lr | seed | AUC k=10 | AUC k=200 | AUC mean over k | MAP@R | loss first 50 → last 50 | s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 500 | 0.001 | 0 | 0.8867 | 0.9462 | 0.9165 | 0.6142 | 1.904 → 1.020 | 9 |
+| 500 | 0.001 | 1 | 0.8745 | 0.9613 | 0.9179 | 0.6525 | 1.831 → 1.021 | 8 |
+| 500 | 0.001 | 2 | 0.8701 | 0.9228 | 0.8965 | 0.6402 | 1.887 → 0.935 | 9 |
+| 500 | 0.0003 | 0 | 0.8847 | 0.9456 | 0.9152 | 0.6397 | 1.810 → 1.203 | 9 |
+| 500 | 0.0003 | 1 | 0.8755 | 0.9591 | 0.9173 | 0.6682 | 1.805 → 1.228 | 8 |
+| 500 | 0.0003 | 2 | 0.8950 | 0.9588 | 0.9269 | 0.6937 | 1.900 → 1.143 | 9 |
+| 2000 | 0.001 | 0 | 0.8818 | 0.9335 | 0.9076 | 0.6693 | 1.904 → 0.446 | 32 |
+| 2000 | 0.001 | 1 | 0.8802 | 0.9531 | 0.9167 | 0.6578 | 1.831 → 0.503 | 30 |
+| 2000 | 0.001 | 2 | 0.8751 | 0.9580 | 0.9165 | 0.6272 | 1.887 → 0.382 | 33 |
+| 2000 | 0.0003 | 0 | 0.9185 | 0.9637 | 0.9411 | 0.7005 | 1.810 → 0.711 | 31 |
+| 2000 | 0.0003 | 1 | 0.8687 | 0.9324 | 0.9005 | 0.6690 | 1.805 → 0.790 | 33 |
+| 2000 | 0.0003 | 2 | 0.8699 | 0.9391 | 0.9045 | 0.6331 | 1.900 → 0.678 | 32 |
+
+| steps | lr | seed-mean AUC | seed sd |
+| --- | --- | --- | --- |
+| 500 | 0.001 | 0.9103 | 0.0120 |
+| 500 | 0.0003 | 0.9198 | 0.0063 |
+| 2000 | 0.001 | 0.9136 | 0.0052 |
+| 2000 | 0.0003 | 0.9154 | 0.0224 |
+
+- Best seed-mean: steps 500, lr 0.0003. **Chosen (decision 010 tie rule): steps 500, lr 0.0003.**
+- Tie rule: the cheapest configuration, 500 / 0.001 (0.9103), trails the best by 0.0095, more than the
+  best's seed sd (0.0063), so the best (500 / 0.0003) is kept. Total wall-clock about 4 min.
+- **Not comparable with 10-fold numbers:** 5 validation subjects, each with 4 impostors; these AUCs say
+  nothing about E1 (0.9022) or the baseline. They only rank the grid.
+- Seed spread (sd 0.005-0.022) is as large as the gaps between configurations (≤ 0.010): the choice is noisy,
+  as decision 010 expected.
+- **P16 (decision 010), partly held.** Losses fell in all 12 runs. At lr 0.001, 2000 steps beat 500 by
+  +0.0033 (less than the margin, as predicted). At lr 0.0003, 2000 steps scored −0.0044 *below* 500: "2000 beats
+  500" failed there, though the gap is within the margin. Training loss keeps falling to 2000 steps (0.38-0.79)
+  while inner-validation AUC does not rise: the 12 identities are fitted beyond what transfers.
