@@ -9,7 +9,7 @@ Kaynaklar 2026-12-03'te açılıp doğrulandı (PDF metninden alıntı).
 | TypeNet (arXiv 2101.05570) | 2 LSTM × 128, aralarında batch norm + dropout 0,5; çıktı 128 boyut; ~200k parametre | Triplet (margin 1,5) | Triplet 1,2% EER > contrastive 3,9% > softmax 6,0%. 2 katman/128 birimden ötesi "marginal". Dizi uzunluğu M ≥ 30 denendi, M = 10 yok. 68.000 eğitim kişisi |
 | TypeFormer (arXiv 2212.13075) | LSTM + dikkat + Block-Recurrent Transformer | Triplet | Ağır. KVC protokolünde masaüstünde TypeNet'e kaybetti (6,76% vs 12,95%; arXiv 2311.06000) |
 | KVC özeti (arXiv 2401.16559) | — | Metrik kayıpları (triplet, contrastive) çapraz entropiden iyi; ilk iki takım daha gelişmiş kayıp (SetMargin, ArcFace) | Tuş kodu küçük bir öğrenilmiş gömmeyle |
-| Type2Branch (arXiv 2405.01088) | Çift yönlü GRU + 1D evrişim, 64 boyut | Set2set | Küçültülmüş ablation (1.000 eğitim kişisi, tek koşu): tuş gömmesi çıkınca +%0,9; yalnızca-evrişim +%20,4; tek yönlü GRU +%25,1; triplet set2set'ten %30 kötü |
+| Type2Branch (arXiv 2405.01088) | Çift yönlü GRU + 1D evrişim, 64 boyut | Set2set | Küçültülmüş ablation (genişlik 512 → 256, 1.000 eğitim + 1.000 değerlendirme kişisi, Tablo VII-VIII; **koşu sayısı, seed, CI verilmemiş**). EER %: taban 6,51; tuş gömmesi yok 6,57 (+%0,9); yalnızca evrişim 7,83 (+%20,4); yalnızca tekrarlayan 6,88 (+%5,7); tek yönlü 8,61 (+%25,1, **yalnızca-tekrarlayan satırına göre**, tabana göre değil); triplet 8,47 (+%30,1) |
 
 ## Genel metrik öğrenme
 
@@ -27,7 +27,7 @@ da CPU maliyeti raporu. Bizim CMU ince ayarımız (17 kişi) literatürde doğru
 ## Bizim için okuma
 
 - Mimari: küçük, çift yönlü, tekrarlayan (GRU/LSTM), 1-2 katman. Kanıt: TypeNet'in doygunluğu ve Type2Branch
-  ablation'ı (tek koşu, CI yok).
+  ablation'ı (koşu sayısı ve CI verilmemiş).
 - Kayıp: önce klasik (triplet/contrastive ya da prototip), küçük margin. Daha gelişmiş kayıp ancak sonra.
 - Tuş kimliği: CMU'da her denemede aynı 10 tuş, dış veride serbest metin. Kanıt karışık (+%0,9 ile 6,76→8,97%).
 
@@ -72,16 +72,23 @@ değil skorlayıcının karşılaştırma biçimini eşlemesi gerektiğini öne 
 
 ## D5 öncesi: diziyi tek vektöre indirme ve öğrenme hızı (2026-12-04)
 
-arXiv HTML metinlerinden okundu. Chung ve Okabe tam metin. **[doğrulanmadı]** işaretliler kesik sayfanın
-özetinden geldi; karar kaydına girmeden önce PDF'ten tekrar okunacak.
+arXiv HTML metinlerinden okundu. Chung ve Okabe tam metin. TypeNet (v3, 2021-09-13) ve Type2Branch (v2,
+2025-02-10) satırları 2026-12-04'te PDF'ten doğrulandı (bağımsız alt-ajan, alıntılar sayfa numarasıyla);
+önceki [doğrulanmadı] işaretleri kaldırıldı, düzeltmeler kalın.
 
 | Kaynak | Diziden tek vektöre | Optimizasyon |
 | --- | --- | --- |
 | Okabe vd. 2018 (1803.10963), konuşmacı | §2: "a pooling layer that converts variable-length frame-level features into a fixed-dimensional vector". Ortalama, istatistik (ortalama+sd), dikkatli ortalama, dikkatli istatistik karşılaştırıldı. EER %, SRE12 (Tablo 1): 2,57 / 1,58 / 1,99 / 1,47; VoxCeleb (Tablo 3): 4,70 / 4,19 / 4,52 / 3,85 | Belirtilmemiş |
 | Chung vd. 2020 (2003.11982), konuşmacı | §3.2: VGG-M-40'ta "temporal average pooling … mean of the features along the time domain"; Thin ResNet'te self-attentive pooling | §3.3: "Adam optimizer with an initial learning rate of 0.001 decreasing by 5% every 10 epochs"; 500 epoch |
 | Snell vd. 2017 (1703.05175) | Dizi değil (CNN) | §3.1: Adam, "initial learning rate of 10−3", her 2000 epizotta yarıya; CUB'da sabit 10−4 |
-| TypeNet (2101.05570), keystroke | Belirtilmemiş; §IV-B çıktı "1×128" | Dropout 0,5 + recurrent dropout 0,2 (doğrulandı). Adam, öğrenme hızı 0,05, 200 epoch **[doğrulanmadı]** |
-| Type2Branch (2405.01088), keystroke | GRU dalının indirgemesi belirtilmemiş; evrişim dalı global ortalama havuzlama, iki dal birleşip 3 yoğun katman **[doğrulanmadı]** | Adam, 10−4, takvim yok, 18 epoch **[doğrulanmadı]** |
+| TypeNet (2101.05570 v3), keystroke | **İndirgeme belirtilmemiş.** §4.2 s.5: "the output of the model f(x) is an array of size 1 × 128"; "son durum", "havuzlama" ya da "dense" geçmiyor. Girdi tuş başına 5 sayı (4 süre + tuş kodu/255), maskelemeli sıfır dolgu | §4.4 s.7: "learning rate of 0.05, Adam optimizer with β1 = 0.9, β2 = 0.999 and ε = 10−8"; "200 epochs with 150 batches per epoch and 512 sequences in each batch". Takvim, ağırlık azaltma, gradyan kırpma, erken durdurma bulunamadı. Dropout 0,5 + recurrent dropout 0,2; 200.458 parametre |
+| Type2Branch (2405.01088 v2), keystroke | **GRU dalının indirgemesi belirtilmemiş** (Şekil 3'te de havuzlama/son durum adımı yok). §III-D s.7: evrişim dalı "utilizes global average pooling"; "the outputs of both branches are concatenated, and the final embedding vector is produced by three dense layers"; son katman aktivasyonsuz + L2 normalizasyon, 64 boyut. GRU: 2 çift yönlü × 512 | §IV-A s.8: Adam, "10−4", "No scheduling is used"; epoch = 20.000 adım (masaüstü); erken durdurma (doğrulama kaybı, sabır 12) → "lasted 18 epochs"; batch K = 40 kişi × N = 15 örnek |
 
 **Bulunamayan:** keystroke'ta "son durum" ile "zaman ortalaması" karşılaştırması. Okabe'nin sıralaması
 yüzlerce çerçeveli konuşmada; 10 adımda sd'nin ne kadar bilgi taşıdığı açık soru (bizim hipotez adayımız).
+
+**PDF okumasının bizim için anlamı (2026-12-04).** İki keystroke çalışması da "diziyi tek vektöre nasıl
+indirdik" sorusunu cevapsız bırakıyor; yani havuzlama C (ortalama + sd) kararımızın keystroke'tan doğrudan
+kanıtı yok, kanıt konuşmacı doğrulamasından (Okabe) geliyor. Öğrenme hızı aralığı geniş: TypeNet 0,05,
+Type2Branch 10−4, Chung/Snell 10−3. Izgara A'nın {0,001; 0,0003} değerleri bu aralığın ortasında ve tahmin değil.
+Type2Branch'ın uzun eğitimi (18 × 20.000 adım) erken durdurmayla seçilmiş; bizim adım ızgarası onun yerine geçiyor.

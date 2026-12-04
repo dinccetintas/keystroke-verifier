@@ -28,7 +28,7 @@ from keystroke.eval.scoring import Fit, score_group
 from keystroke.models.sampler import PKSampler
 from keystroke.models.tensors import TimingScaler, encoder_arrays, windows_from_cmu_rows
 from keystroke.models.train import EncoderFactory, TrainConfig, embed, train_encoder
-from keystroke.models.windows import cmu_windows
+from keystroke.models.windows import Windows, cmu_windows
 from keystroke.verify.baseline import ScaledManhattan
 from keystroke.verify.embedding import CentroidCosine, MeanEuclidean, transformed_fit
 
@@ -67,10 +67,8 @@ class _CachedEmbedding:
         return np.stack([self._cache[key] for key in keys])
 
 
-def run_fold(
-    table: pd.DataFrame, fold: Fold, make_encoder: EncoderFactory, config: TrainConfig
-) -> FoldResult:
-    """Train on ``fold.train``, score ``fold.val`` with every scorer.
+def training_windows(table: pd.DataFrame, fold: Fold) -> Windows:
+    """Return the CMU windows of ``fold.train``, refusing any validation subject.
 
     Raises:
         ValueError: a validation subject would take part in training.
@@ -81,26 +79,46 @@ def run_fold(
     windows = cmu_windows(table[table["subject"].isin(fold.train)])
     if set(windows.subject) & set(fold.val):
         raise ValueError("A training window comes from a validation subject.")
+    return windows
 
+
+def score_fold(
+    table: pd.DataFrame, fold: Fold, transform: Callable[[np.ndarray], np.ndarray]
+) -> tuple[dict[str, pd.DataFrame], pd.DataFrame, float]:
+    """Score ``fold.val`` with every scorer after ``transform``; return scores, metrics, MAP@R.
+
+    ``transform`` maps raw 31-column CMU rows to embeddings and must already be fitted on the
+    training half only. Each distinct row is embedded once.
+    """
+    cached = _CachedEmbedding(transform)
+    scores, metrics = {}, []
+    for name, fit in SCORERS.items():
+        scores[name], _ = score_group(table, fold.val, transformed_fit(fit, cached))
+        metrics.append(evaluate(scores[name]).assign(scorer=name))
+    val = table[table["subject"].isin(fold.val)]
+    retrieval = map_at_r(cached(val[TIMING_COLUMNS].to_numpy()), val["subject"].to_numpy())
+    return scores, pd.concat(metrics, ignore_index=True), retrieval
+
+
+def run_fold(
+    table: pd.DataFrame, fold: Fold, make_encoder: EncoderFactory, config: TrainConfig
+) -> FoldResult:
+    """Train on ``fold.train``, score ``fold.val`` with every scorer.
+
+    Raises:
+        ValueError: a validation subject would take part in training.
+
+    """
+    windows = training_windows(table, fold)
     scaler = TimingScaler.fit(windows)
     arrays = encoder_arrays(windows, scaler)
     sampler = PKSampler(windows.subject, windows.unit, config.p, config.k, config.seed)
     encoder = make_encoder(config.seed)
     losses = train_encoder(encoder, arrays, sampler, config)
 
-    transform = _CachedEmbedding(
-        lambda rows: embed(encoder, encoder_arrays(windows_from_cmu_rows(rows), scaler))
+    scores, metrics, retrieval = score_fold(
+        table,
+        fold,
+        lambda rows: embed(encoder, encoder_arrays(windows_from_cmu_rows(rows), scaler)),
     )
-    scores, metrics = {}, []
-    for name, fit in SCORERS.items():
-        scores[name], _ = score_group(table, fold.val, transformed_fit(fit, transform))
-        metrics.append(evaluate(scores[name]).assign(scorer=name))
-
-    val = table[table["subject"].isin(fold.val)]
-    retrieval = map_at_r(transform(val[TIMING_COLUMNS].to_numpy()), val["subject"].to_numpy())
-    return FoldResult(
-        scores=scores,
-        metrics=pd.concat(metrics, ignore_index=True),
-        map_at_r=retrieval,
-        losses=losses,
-    )
+    return FoldResult(scores=scores, metrics=metrics, map_at_r=retrieval, losses=losses)
