@@ -30,6 +30,13 @@ statistics. Baseline → control row isolates the scorer; control row → encode
 | Cosine to centroid | Standard in speaker verification (ECAPA, arXiv 2005.07143); cheap | Reduces enrolment to its mean |
 | Scaled Manhattan | Same detector as the baseline | Estimates a per-dimension spread from 10 samples at k = 10 |
 
+*Correction (2026-12-04, found in the review of decision 009):* the table's contrast between the chosen
+scorer and "cosine to centroid" ("reduces enrolment to its mean") is wrong. For unit vectors,
+mean_i ‖x − e_i‖² = 2 − 2 ‖ē‖ cos(x, ē): the primary scorer ranks one subject's attempts as centroid cosine
+does (simulated within-subject Spearman ≥ 0.9998) and differs only by ‖ē‖, a per-subject tightness factor
+that acts like a crude score normalisation in pooled metrics. The choice stands (it is what the cited
+keystroke work uses), but the panel's centroid row is nearly redundant per subject.
+
 Trained scorers (S-norm, PLDA, two-class) need a cohort or background set and belong to Phase 3.
 No published controlled comparison of scorers on one keystroke embedding was found; the panel
 provides one. Sources and quotes: study notes, wiki 07.

@@ -119,3 +119,39 @@ slightly optimistic. That makes A3 − A0 harder to pass, never easier, in line 
 ## Sources
 
 Study notes, wiki 10 ("Batch biçimi: P kişi × K pencere"), with the quotes and their locations.
+
+## Independent review (2026-12-04, before acceptance)
+
+A reviewer who saw only the records, the study notes and the code returned 12 findings. The record
+will be revised before acceptance; the revision says how each was handled.
+
+1. **Blocking, verified.** For unit vectors, mean_i ‖x − e_i‖² = 2 − 2 ‖ē‖ cos(x, ē). The primary scorer
+   (unsquared, but nearly the same) therefore ranks one subject's attempts exactly as cosine to the
+   enrolment centroid does; the two differ only through ‖ē‖, a per-subject tightness factor that matters
+   for pooled scores. Our own check (d = 64, k = 10 and 200, three spreads): within-subject Spearman
+   correlation with centroid cosine 0.9998-1.0000; with the nearest enrolment attempt 0.76-0.99. H-shot's
+   premise ("every comparison is one against one") is wrong; the proposed interaction cannot test it.
+2. Important: with the own prototype built from K − 1 windows and the others from K, prototype norms
+   differ on the sphere and negatives look closer by geometry; no scale or temperature. Neither cited
+   source uses this mix (GE2E: cosine with learned scale and bias; Chung et al.: one query per speaker,
+   every prototype from M − 1).
+3. Important: Snell et al.'s Euclidean-over-cosine evidence is for unnormalised embeddings; on the unit
+   sphere squared Euclidean is 2 − 2 cos.
+4. Important: the D6 pilot may change the step grid after D5b, breaking reuse of the K = 4 runs; the
+   record does not say what happens to a winning challenger's runs.
+5. Important: per-K tuning on 5 inner validation subjects, and unequal windows seen per step (24 vs 132),
+   confound K.
+6. Important: the interaction test reuses a threshold calibrated for another quantity; `sd_seed` is
+   undefined; averaging k = 10 and 200 dilutes the claim; only a crossover is a scale-free prediction.
+7. Important: P16 is confirmed by almost anything; the drop rule (6 of 10) and the support rule (8 of 10)
+   are asymmetric; outcomes are not mutually exclusive.
+8. Important: "never easier" holds only in expectation; fold-specific luck is shared with A3; choosing K
+   at P = 12 says nothing about the pre-training batch shape.
+9. Minor: two challengers at one threshold; the tie rule; decision 007's per-seed-pairing rule; the EER
+   guardrail issue (decision 002) biases towards K = 4.
+10. Minor: the inner split has exactly 12 subjects (every batch holds all), the full folds draw 12 of 17.
+11. Minor: Hermans gives GPU memory as the reason for the batch size of 72, not for K = 4; Musgrave gives no
+    reason for C = 8, M = 4, and "roughly the same" is in §4.1; Chung's test score is itself a mean of
+    10 × 10 crop similarities. Quotes verified as accurate: Snell §2.6, Chung §3.4 and Table 2, GE2E Eq. 8
+    and N = 64, M = 10, Type2Branch §IV-A.
+12. Minor: no time cap for D5b (150 fine-tunes + tuning runs).
