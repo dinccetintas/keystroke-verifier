@@ -164,3 +164,9 @@ olduğu gibi veriyoruz.
   - P ve K değerleri D3'ten önce.
 - **Sıradaki:** D3, yeni oturumda STATE'ten.
 - **Aktif süre:** _doldur_
+- **Ek (aynı gün): P ve K.** Literatür (7 kaynak, alıntılı) wiki 10'a. Kullanıcı "literatürü referans al, farklı
+  hipotez kur" dedi → H-shot önerildi. Bağımsız eleştirmen 12 bulgu getirdi; engelleyici olan doğrulandı: ana
+  skorlayıcı kişi içinde merkez kosinüsle aynı sırayı veriyor, hipotezin dayanağı yanlıştı (Karar 008'deki aynı
+  hata düzeltildi). Kullanıcı kararları: hipotez bırakıldı, yalnızca K seçilir; kayıp açısal prototip; tek ayar,
+  eşit pencere. Karar 009 revize, kabul bekliyor. **Hata:** skorlayıcının ne yaptığını cebirinden değil adından
+  okudum; iki karar kaydına sızdı.

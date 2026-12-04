@@ -47,7 +47,7 @@ Not: E1 → E3-A0 iki şeyi birden değiştirir (girdi biçimi ve model). Bu dü
 | D3 | `src/keystroke/eval/encoder_cv.py` | Encoder'dan bağımsız dev-CV hattı: fold train'de eğit, val'i göm, sabit doğrulayıcıyla skorla | Sızıntı assert'i (val kişisi eğitimde yok), aynı seed aynı skor, karışık-etiket kanaryası |
 | D4 | E1 doğrusal | İlk öğrenilmiş basamak | Katkı satırı (baseline'a fark) |
 | D5 | E3 encoder + A0 | Maliyet ölçümü, ayar fold'unda ızgara, 5 seed → seed tabanı | Karar 002 eki; kimlik eğrisi 8/12/17 (Karar 001'in vaadi) |
-| D5b | K deneyi (Karar 009) | A0, K ∈ {2, 4, 11}, P = 12, 10 fold; iki skorlayıcı | K seçimi (varsayılan 4) ve H-shot etkileşimi; 007 koşularından önce |
+| D5b | K deneyi (Karar 009) | A0, K ∈ {2, 4, 11}, P = 12, 10 fold; tek ayar (K=4), adımlar 4/K ile ölçekli; D6 pilotundan sonra | K seçimi (varsayılan 4); koşular yeniden kullanılmaz |
 | D6 | Pilot | A0 ve A1, ayar fold'u, 1 seed: süre ve sağlama kapısı | CMU metriği hesaplanmaz; yalnızca hesap planı |
 | D7 | Karar 007 koşuları | Sağlama kapısı → A0 (5 seed) → A3 (3 seed); koşullu: karışık etiket → A1, A2 → doz → kısayol | Her koşu `docs/experiments.md`'ye |
 | D8 | Dayanıklılık (dev) | Val-fold test denemelerinde zamanlamaların %0-50'si düşürülür/bozulur; baseline ve en iyi encoder | Eğri; maske yolu Karar 006'daki NaN ile aynı |
@@ -79,4 +79,4 @@ Karar 007'de P9-P12. Ek:
 
 - P13: E1 (doğrusal) baseline'ı k=10'da geçer, k=200'de geçemez (sonuçsuz).
 - P14: E3-A0, 17 kimlikle, E1'i geçemez (plan H1).
-- P15-P16: Karar 009 (K ve skorlayıcı etkileşimi). D5b kullanıcının seçimiyle eklendi (2026-12-04).
+- P15: Karar 009 (K seçimi). D5b kullanıcının seçimiyle eklendi (2026-12-04).

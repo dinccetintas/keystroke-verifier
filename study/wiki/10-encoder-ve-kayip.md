@@ -33,15 +33,15 @@ da CPU maliyeti raporu. Bizim CMU ince ayarımız (17 kişi) literatürde doğru
 
 ## Batch biçimi: P kişi × K pencere (2026-12-04, D3 öncesi)
 
-Kaynaklar arXiv HTML metinlerinden okundu; alıntılar kısaltılmadan, yerleriyle.
+Kaynaklar arXiv HTML metinlerinden okundu (Hermans: PDF ve ar5iv); alıntılar kısaltılmadan, yerleriyle.
 
 | Kaynak | P (kişi/sınıf) | K (örnek/kişi) | Ne diyor |
 | --- | --- | --- | --- |
 | Snell vd. 2017, Prototypical (1703.05175) | Omniglot 60, miniImageNet 20-30 | shot = test shot, + 15 sorgu | §2.6: "it can be extremely beneficial to train with a higher N_c, or “way”, than will be used at test-time"; "it is usually best to train and test with the same “shot” number" |
-| Hermans vd. 2017, re-id (1703.07737) | 18 / 32 | 4 | §3.3: "P=18 persons with K=4 images each" (72), "P=32 persons with K=4" (128); §3.5: kişiler "uniformly without replacement". Değerlerin gerekçesi GPU belleği; başka değer denenmemiş |
-| Musgrave vd. 2020 (2003.08505) | 8 | 4 | §3.1: "We set C=8 and M=4 for embedding losses"; batch 256 ile 32 "roughly the same" (FastAP hariç) |
+| Hermans vd. 2017, re-id (1703.07737) | 18 / 32 | 4 | §3.3: "P=18 persons with K=4 images each" (72), "P=32 persons with K=4" (128); §3.5: kişiler "uniformly without replacement". GPU belleği batch boyutunun (72) gerekçesi, K=4'ün değil; başka değer denenmemiş |
+| Musgrave vd. 2020 (2003.08505) | 8 | 4 | §3.1: "We set C=8 and M=4 for embedding losses" (gerekçe yok); §4.1: batch 256 ile 32 "roughly the same" (FastAP hariç) |
 | Wan vd. 2018, GE2E (1710.10467) | 64 | 10 | §3: "N=64 speakers and M=10 utterances"; kendi örneğini merkezden çıkarmak "makes training stable and helps avoid trivial solutions" |
-| Chung vd. 2020, konuşmacı (2003.11982) | belirtilmemiş | 2-5 denendi | Tablo 2 (Fast ResNet-34, EER %): prototip M=2 2,32; M=3 2,39; M=4 2,89; M=5 3,21. §3.4: "perform best when the value of M matches the test scenario"; büyük batch metrik kayıplarda yardım ediyor ("harder negatives") |
+| Chung vd. 2020, konuşmacı (2003.11982) | belirtilmemiş | 2-5 denendi | Tablo 2 (Fast ResNet-34, EER %): prototip M=2 2,32; M=3 2,39; M=4 2,89; M=5 3,21. §3.4: "perform best when the value of M matches the test scenario"; büyük batch metrik kayıplarda yardım ediyor ("harder negatives"). Test skorları 10 × 10 parça benzerliğinin ortalaması |
 | Type2Branch 2024, keystroke (2405.01088) | 40 | 15 | §IV-A: N=15 seçilmiş çünkü "no subject has fewer than 15 samples" |
 | TypeNet 2021, keystroke (2101.05570) | belirtilmemiş | belirtilmemiş | §IV-D: "512 sequences in each batch", çiftler rastgele |
 
@@ -56,10 +56,16 @@ Kaynaklar arXiv HTML metinlerinden okundu; alıntılar kısaltılmadan, yerleriy
 - CPU (GRU 2×64, 10 adım, ileri+geri): 48 ve 128 pencere ~17 ms/adım, 256 → 26 ms, 640 → 44 ms. 128 pencereye
   kadar batch büyüklüğü bedava; 128'de P × K tek bir takas ekseni olur (2×64, 4×32, 11×12).
 
-**Literatürün cevaplamadığı soru (bizim hipotezimiz için aday).** "Shot'u eşle" kuralı neyi eşliyor:
-kayıt sayısını mı, skorlayıcının karşılaştırma biçimini mi? Karar 008'in birincil skorlayıcısı test denemesini
-kayıt örneklerinin **her birine** ayrı ayrı ölçüp ortalıyor; yani 10 kayıt da olsa 200 de olsa her karşılaştırma
-1'e 1. Merkez skorlayıcısı (tanı panelinde) ise 10 ya da 200 örneğin ortalamasına bakıyor. Eşlenen şey
-karşılaştırma biçimiyse, birincil skorlayıcı K = 2 ile, merkez skorlayıcısı büyük K ile daha iyi olmalı.
-Bu, K ile skorlayıcı arasında bir etkileşim öngörür ve her koşuda iki skorlayıcı zaten hesaplandığı için ucuz
-test edilir.
+**Önerdiğimiz ve geri çektiğimiz hipotez (ders olarak duruyor).** "Shot'u eşle" kuralının kayıt sayısını
+değil skorlayıcının karşılaştırma biçimini eşlemesi gerektiğini öne sürdük: ana skorlayıcının her kayda ayrı
+ölçtüğünü, yani 1'e 1 karşılaştırdığını sandık. Bağımsız eleştirmen bunun yanlış olduğunu gösterdi.
+
+- **Cebir:** birim vektörlerde, x'in kayıtlara karesel uzaklıklarının ortalaması = 2 − 2 · ‖ē‖ · cos(x, ē);
+  ē kayıtların ortalaması. Yani "her kayda uzaklığın ortalaması", aynı kişinin denemelerini merkeze kosinüsle
+  **aynı sırada** dizer. Simülasyonda sıra korelasyonu 0,9998-1,0000.
+- **Tek fark:** ‖ē‖, kişinin kayıtları ne kadar sıkıysa o kadar büyük. Pooled skorda kayıtları sıkı kişiye
+  ölçek avantajı verir; kaba bir skor normalizasyonu gibi.
+- **Gerçekten 1'e 1 olan:** en yakın kayda uzaklık (en yakın komşu); simülasyonda 0,76-0,99 korelasyonla
+  farklı. Hipotez onunla kurulabilirdi; kullanıcı yalnızca K seçmeyi tercih etti (Karar 009).
+- **Ders:** bir skorlayıcının "ne yaptığını" adından değil cebirinden oku. Aynı hata Karar 008'in skorlayıcı
+  tablosunda da vardı; düzeltme notu düşüldü.

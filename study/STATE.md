@@ -31,11 +31,12 @@ Kararlar: 007 (dış veri protokolü, ön-kayıt) ve 008 (girdi hattı, encoder)
    - girdi tensörü: kırpma, eğitim yarısı standardizasyonu, eksik = 0 + gösterge biti, eğitimde maskeleme
      q~U(0, 0,5) (Karar 008 madde 5);
    - tuş gömmesi ve shift biti.
-2. **Karar 009 (önerildi, kabul bekliyor):** P = 128 / K (CMU'da P = 12); K deneyi D5b'de A0 ile, K ∈ {2, 4, 11},
-   varsayılan 4. Kendi hipotezimiz H-shot: "shot" kayıt sayısıyla değil skorlayıcının karşılaştırma biçimiyle
-   eşlenmeli (P15-P16). Literatür: wiki 10. Kabulden önce bağımsız eleştiri önerildi.
-3. D5: GRU A0, ayar ızgarası iç bölmede, 5 seed → seed eşiği (002 eki). Sonra pilot, sonra 007 koşuları.
-4. Tahminler açık: P9-P12 (007), P13 E1, P14 (A0 kontrol satırını geçemez), madde 5 tahmini.
+2. **Karar 009 (önerildi, bağımsız eleştiriden sonra revize; kabul bekliyor):** P = 128 / K (CMU'da P = 12,
+   CA-159'da K ≤ 3); kayıp açısal prototip (008 madde 8 eki); D5b'de A0 ile K ∈ {2, 4, 11}, varsayılan 4, tek ayar,
+   eşit pencere, pilottan sonra; A0 sonra taze seed'lerle yeniden. H-shot hipotezi geri çekildi: ana skorlayıcı
+   kişi içinde merkez kosinüsle aynı sırayı veriyor (008'e düzeltme notu).
+3. Sıra: D5 (maliyet, K=4 ayarı iç bölmede) → D6 pilot → D5b → 007 koşuları (seed eşiği, 002 eki).
+4. Tahminler açık: P9-P12 (007), P13 E1, P14 (A0 kontrol satırını geçemez), P15 (009), madde 5 tahmini.
 
 ## Açık, kullanıcı kararı bekleyen
 
