@@ -159,3 +159,13 @@ pessimistic for learned encoders. The gap is measured with an identity-count cur
 - Brief, "Data", "Part 3", "Part 4" and "Rules".
 - CMU Keystroke Dynamics Benchmark page, sections 2-4 and question Q3-1:
   https://www.cs.cmu.edu/~keystroke/ (protocol, published error rates and CSV checksum).
+
+## Note (2026-12-04): the label is confounded with the position inside a session
+
+Found by the shuffled-identity canary of the encoder pipeline (plan step D3). Impostor rows are reps 1-10
+of each test session; genuine rows are reps 1-50. With validation identities shuffled, so that no scorer
+can know who typed what, the no-learning control row still gave pooled AUC 0.439-0.492 (3 folds, both k),
+below chance; restricting genuine rows to reps 1-10 brought it to 0.495-0.508. The first reps of a session
+resemble each other (warming up) and resemble the enrolment of k = 10 (session 1, reps 1-10), so impostor
+attempts look slightly more like the template than late genuine attempts do. The brief fixes the protocol,
+so nothing changes; the effect lowers every verifier's pooled AUC and is stated in the report.
