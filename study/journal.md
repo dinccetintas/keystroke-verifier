@@ -212,3 +212,16 @@ olduğu gibi veriyoruz.
   İç bölme ızgaradan önce commit edildi; ızgara 500 adım / 0,0003'ü seçti. Seed yayılımı yapılandırmalar arası
   farkla aynı büyüklükte. **Süreç:** seçim kuralının testi ve kodu aynı komutta yazıldı (test önce ama kırmızısı
   görülmedi); lint kapısı iki kez durdurdu, her seferinde düzeltilip yeniden geçti.
+
+## 2026-12-05 — D6 pilot ve D5b (kararlar kullanıcıdan devralındı)
+
+- **Yetki devri:** kullanıcı A1 hattının anlatımından sonra "benim yerime en doğru kararları ver ve ilerle"
+  dedi. Dört öneri Karar 011'e yazıldı, durumunda devir açıkça belirtildi, pilottan önce commit edildi.
+- **Pilot:** sağlama kapısı test önce (6 test, bilinen uçlar: kimlik embedding'i AUC 1, sabit 0,5). 200 adımlık
+  duman testi kütüğe yazmadan çalıştırıldı (bir hatayla 20 dk kaybetmemek için). Kural ön-eğitimi 5.000 adımda
+  durdurdu; 50.000'e kadar kapı yalnızca +0,017 artıyor. P18'in "20k" yarısı tutmadı.
+- **D5b:** K=4 kaldı, P15 tuttu (sıralama dahil). Asıl öğrenilen: GRU'nun seed gürültüsü (sd ~0,004-0,010)
+  deterministik A/A'nın 3 katı; Karar 007'nin A3 − A0 karşılaştırması ~0,03'e varan bir eşikle karşılaşabilir.
+  Betimsel: A0 bu ayarla baseline'ın bile altında (0,849); E1 0,902.
+- **Süreç notları:** wiki 13 koddan sonra yazıldı (kavram önce kuralı kaydı); seed kuralı ve kapı test önce,
+  kırmızı görüldü. D5b pilotla aynı anda koşturulmadı (zaman ölçümünü bozmamak için).
