@@ -88,3 +88,14 @@ Per source (Aalto: 500 val users drawn with `default_rng(2028)` from the 3,878; 
 
 - The gate compares with random weights, a weak bar; passing says the training works, not that it helps CMU.
 - Choosing steps on the gate favours external-domain fit; the CMU comparison stays the referee.
+
+## Pilot result (2026-12-05, `docs/experiments.md`, entry "pilot", commit `52a7ad9`)
+
+| encoder | Aalto gate AUC | CA-159 gate AUC |
+| --- | --- | --- |
+| random weights | 0.7733 | 0.7768 |
+| A1, 5,000 / 10,000 / 20,000 / 50,000 steps | 0.9446 / 0.9519 / 0.9572 / 0.9618 | 0.9067 / 0.9221 / 0.9189 / 0.9231 |
+
+**Pre-training steps fixed at 5,000** by rule 1 (10,000 adds 0.0073). The A1 encoder passes the gate on both
+sources (margins +0.171 and +0.130). 23.5 ms per step. Scaler shift from adding CMU windows: at most 0.38%.
+P12 (Aalto), P17 and P19 held; P18 held for the random-weights range and failed for the stopping point.

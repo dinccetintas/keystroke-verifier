@@ -228,3 +228,31 @@ Diagnostic panel (pooled AUC, mean over k and folds; never used to select):
   +0.0033 (less than the margin, as predicted). At lr 0.0003, 2000 steps scored −0.0044 *below* 500: "2000 beats
   500" failed there, though the gap is within the margin. Training loss keeps falling to 2000 steps (0.38-0.79)
   while inner-validation AUC does not rise: the 12 identities are fitted beyond what transfers.
+
+## pilot — D6: A1 pre-training cost, sanity gate, step count (2026-12-05, commit `52a7ad9`)
+
+- Command: `uv run python scripts/pilot.py`. Decisions 007 (pilot) and 011. Seed 0. Aalto train: {'users': 15462, 'removed_on_clock_grid': 538, 'windows': 742776}. No CMU metric computed.
+- Gate sets: Aalto 500 users, CA-159 31 users (eligible trials). One gate evaluation ≈ 1.3 s.
+
+| encoder | Aalto gate AUC | CA-159 gate AUC (transfer) | loss (mean of last 500 steps) |
+| --- | --- | --- | --- |
+| random weights | 0.7733 | 0.7768 | — |
+| A1, 5,000 steps | 0.9446 | 0.9067 | 2.022 |
+| A1, 10,000 steps | 0.9519 | 0.9221 | 1.914 |
+| A1, 20,000 steps | 0.9572 | 0.9189 | 1.833 |
+| A1, 50,000 steps | 0.9618 | 0.9231 | 1.744 |
+
+- Pre-training: 23.5 ms per step (19.6 min for 50,000 steps, gate time excluded).
+- **Decision 011 rule → pre-training steps: 5,000.** Gate margin over random weights at that point: Aalto +0.1712, CA-159 +0.1299 (pass needs ≥ 0.05).
+- Fine-tuning time on the tuning fold (500 steps): A0 7.6 s, A1 6.8 s.
+- Scaler shift if the tuning fold's CMU training windows were added to Aalto's: hold_mean 0.14%, hold_std 0.01%, flight_mean 0.38%, flight_std 0.01%.
+- Predictions (decision 011, written before the pilot):
+  - **P12, Aalto half: held.** Margin over random weights +0.171 at the chosen 5,000 steps (> 0.10).
+  - **P17: held.** 23.5 ms per step, 19.6 min for 50,000 (predicted 15-25 ms, 13-21 min). The 200-step smoke
+    test's 33.9 ms included start-up cost.
+  - **P18: half held.** Random weights 0.773 (in 0.70-0.85); the rule stopped at **5,000**, not 20,000.
+  - **P19: held.** CA-159 transfer margin +0.130 at 5,000 steps.
+- The gate keeps rising slowly (+0.017 from 5,000 to 50,000 on Aalto); the rule stops at the first step that adds
+  less than 0.01, as written. Every external arm pre-trains for 5,000 steps (≈ 2 min per seed), far below the
+  budget ceiling.
+- The scaler shift (< 0.4%) confirms decision 011, choice 2. The pilot's weights are not reused in decision 007.
