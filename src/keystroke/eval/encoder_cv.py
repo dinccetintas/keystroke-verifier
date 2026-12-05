@@ -114,16 +114,23 @@ def score_fold(
 
 
 def run_fold(
-    table: pd.DataFrame, fold: Fold, make_encoder: EncoderFactory, config: TrainConfig
+    table: pd.DataFrame,
+    fold: Fold,
+    make_encoder: EncoderFactory,
+    config: TrainConfig,
+    scaler: TimingScaler | None = None,
 ) -> FoldResult:
     """Train on ``fold.train``, score ``fold.val`` with every scorer.
+
+    ``scaler`` defaults to one fitted on the fold's training windows (A0). External arms pass
+    the scaler their pre-training used (decision 011, choice 2).
 
     Raises:
         ValueError: a validation subject would take part in training.
 
     """
     windows = training_windows(table, fold)
-    scaler = TimingScaler.fit(windows)
+    scaler = TimingScaler.fit(windows) if scaler is None else scaler
     arrays = encoder_arrays(windows, scaler)
     sampler = PKSampler(windows.subject, windows.unit, config.p, config.k, config.seed)
     encoder = make_encoder(config.seed)

@@ -41,9 +41,17 @@ def _tensors(features: np.ndarray, key: np.ndarray) -> tuple[torch.Tensor, torch
 
 
 def train_encoder(
-    encoder: Encoder, arrays: EncoderArrays, sampler: PKSampler, config: TrainConfig
+    encoder: Encoder,
+    arrays: EncoderArrays,
+    sampler: PKSampler,
+    config: TrainConfig,
+    on_step: Callable[[int, Encoder], None] | None = None,
 ) -> list[float]:
-    """Train ``encoder`` in place for ``config.steps`` steps; return the loss of every step."""
+    """Train ``encoder`` in place for ``config.steps`` steps; return the loss of every step.
+
+    ``on_step(step, encoder)``, if given, runs after every step (1-based), for checkpoints such
+    as the pre-training sanity gate; training mode is restored after it.
+    """
     torch.manual_seed(config.seed)
     rng = np.random.default_rng(config.seed)
     loss_fn = AngularPrototypical()
@@ -61,6 +69,9 @@ def train_encoder(
         loss.backward()
         optimiser.step()
         losses.append(float(loss.detach()))
+        if on_step is not None:
+            on_step(len(losses), encoder)
+            encoder.train()
     return losses
 
 
