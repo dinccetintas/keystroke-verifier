@@ -105,51 +105,53 @@ def compare_seeded(
 ) -> SeededComparison:
     """Apply decision 002 with decision 007's seed rules to ``candidate - reference``.
 
-    Seeds are paired by index. Real only if the seed-averaged 10-fold mean difference exceeds
-    ``max(THRESHOLD, 3 * sd_seed)``, the seed-averaged per-fold difference is positive in at
-    least 8 folds, every seed pairing's 10-fold mean difference is positive, and no guardrail
-    worsens beyond its limit.
+    The seed-averaged difference is, per fold, the candidate's mean over its seeds minus the
+    reference's mean over its seeds; with equal seed sets this is the mean of the paired
+    differences. Seeds are paired by index, on the seeds both arms share (decision 012, item 4).
+    Real only if the seed-averaged 10-fold mean difference exceeds ``max(THRESHOLD,
+    3 * sd_seed)``, the seed-averaged per-fold difference is positive in at least 8 folds, every
+    shared seed pairing's 10-fold mean difference is positive, and no guardrail worsens beyond
+    its limit.
 
     Raises:
-        ValueError: the arms were not run with the same seeds.
+        ValueError: the arms share no seed.
 
     """
-    if sorted(candidate) != sorted(reference):
-        raise ValueError("Both arms must be run with the same seeds.")
-    diffs = {s: _fold_means(candidate[s]) - _fold_means(reference[s]) for s in candidate}
-    averaged = sum(diffs.values()) / len(diffs)
+    shared = sorted(set(candidate) & set(reference))
+    if not shared:
+        raise ValueError("The arms share no seed to pair.")
+    cand = {s: _fold_means(f) for s, f in candidate.items()}
+    ref = {s: _fold_means(f) for s, f in reference.items()}
+    averaged = sum(cand.values()) / len(cand) - sum(ref.values()) / len(ref)
     mean_difference = float(averaged[PRIMARY].mean())
     folds_positive = int((averaged[PRIMARY] > 0).sum())
-    seeds_positive = sum(float(d[PRIMARY].mean()) > 0 for d in diffs.values())
+    seeds_positive = sum(float((cand[s] - ref[s])[PRIMARY].mean()) > 0 for s in shared)
     worsening = {m: float(averaged[m].mean()) for m in GUARDRAILS}
     threshold = max(THRESHOLD, 3 * sd_seed)
 
     if (
         mean_difference > threshold
         and folds_positive >= MIN_FOLDS_POSITIVE
-        and seeds_positive == len(diffs)
+        and seeds_positive == len(shared)
     ):
         guard_ok = all(worsening[m] <= limit for m, limit in GUARDRAILS.items())
         verdict = "real" if guard_ok else "rejected by guardrail"
     else:
         verdict = "inconclusive"
-    per_k = {}
-    for k in (10, 200):
-        values = []
-        for s in candidate:
-            c, r = (
-                _pooled(x[s]).set_index([*FOLD, "enroll_k"]).sort_index()
-                for x in (candidate, reference)
-            )
-            values.append(float((c[PRIMARY] - r[PRIMARY]).xs(k, level="enroll_k").mean()))
-        per_k[k] = float(np.mean(values))
     return SeededComparison(
         mean_difference=mean_difference,
         folds_positive=folds_positive,
         seeds_positive=seeds_positive,
-        n_seeds=len(diffs),
+        n_seeds=len(shared),
         threshold=threshold,
-        per_k=per_k,
+        per_k={k: _arm_mean_at_k(candidate, k) - _arm_mean_at_k(reference, k) for k in (10, 200)},
         guardrail_worsening=worsening,
         verdict=verdict,
+    )
+
+
+def _arm_mean_at_k(runs: dict[int, pd.DataFrame], k: int) -> float:
+    """Pooled primary metric at enrolment size ``k``, averaged over folds and seeds."""
+    return float(
+        np.mean([_pooled(r).set_index("enroll_k")[PRIMARY].xs(k).mean() for r in runs.values()])
     )

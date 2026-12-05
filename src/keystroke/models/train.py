@@ -15,7 +15,7 @@ import torch
 from torch import nn
 
 from keystroke.models.loss import AngularPrototypical
-from keystroke.models.sampler import PKSampler
+from keystroke.models.sampler import ConcatMixer, PKSampler
 from keystroke.models.tensors import EncoderArrays, mask_timings
 
 EMBED_BATCH = 4096
@@ -43,14 +43,16 @@ def _tensors(features: np.ndarray, key: np.ndarray) -> tuple[torch.Tensor, torch
 def train_encoder(
     encoder: Encoder,
     arrays: EncoderArrays,
-    sampler: PKSampler,
+    sampler: PKSampler | ConcatMixer,
     config: TrainConfig,
     on_step: Callable[[int, Encoder], None] | None = None,
 ) -> list[float]:
     """Train ``encoder`` in place for ``config.steps`` steps; return the loss of every step.
 
-    ``on_step(step, encoder)``, if given, runs after every step (1-based), for checkpoints such
-    as the pre-training sanity gate; training mode is restored after it.
+    The loss reads P and K from ``sampler`` after each draw, so a ``ConcatMixer`` whose sources
+    have different batch shapes trains in the same loop. ``on_step(step, encoder)``, if given,
+    runs after every step (1-based), for checkpoints such as the pre-training sanity gate;
+    training mode is restored after it.
     """
     torch.manual_seed(config.seed)
     rng = np.random.default_rng(config.seed)

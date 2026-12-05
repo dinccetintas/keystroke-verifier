@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from keystroke.models.sampler import PKSampler, SourceMixer
+from keystroke.models.sampler import ConcatMixer, PKSampler, SourceMixer
 
 
 def population(units_per_person, windows_per_unit=3):
@@ -99,3 +99,50 @@ def test_mixer_with_one_source_always_returns_it():
     mixer = SourceMixer({"cmu": PKSampler(SUBJECT, UNIT, p=2, k=2, seed=0)}, {"cmu": 1}, seed=0)
 
     assert {mixer.batch()[0] for _ in range(10)} == {"cmu"}
+
+
+def test_concat_mixer_offsets_indices_into_the_pooled_windows_and_sets_p_and_k():
+    small_s, small_u = population([4] * 50)
+    big = PKSampler(SUBJECT, UNIT, p=4, k=4, seed=1)
+    small = PKSampler(small_s, small_u, p=6, k=3, seed=2)
+    mixer = ConcatMixer([("big", big, len(SUBJECT)), ("small", small, len(small_s))], seed=0)
+    pooled = np.concatenate([SUBJECT, np.char.add("s", small_s)])
+
+    seen = set()
+    for _ in range(300):
+        index = mixer.batch()
+        seen.add(mixer.source)
+        assert len(index) == mixer.p * mixer.k
+        if mixer.source == "big":
+            assert (mixer.p, mixer.k) == (4, 4)
+            assert index.max() < len(SUBJECT)
+        else:
+            assert (mixer.p, mixer.k) == (6, 3)
+            assert index.min() >= len(SUBJECT)
+        blocks = pooled[index].reshape(mixer.p, mixer.k)
+        assert all(len(set(row)) == 1 for row in blocks)  # person-major blocks of K
+    assert seen == {"big", "small"}
+
+
+def test_concat_mixer_weights_default_to_window_counts_and_can_be_given():
+    small_s, small_u = population([5] * 6)
+    mixer = ConcatMixer(
+        [
+            ("big", PKSampler(SUBJECT, UNIT, p=4, k=2, seed=1), len(SUBJECT)),
+            ("small", PKSampler(small_s, small_u, p=4, k=2, seed=2), len(small_s)),
+        ],
+        seed=0,
+        weights={"big": 97, "small": 3},
+    )
+    share = np.mean([(mixer.batch(), mixer.source)[1] == "small" for _ in range(4000)])
+    assert share == pytest.approx(0.03, abs=0.01)
+
+    default = ConcatMixer(
+        [
+            ("big", PKSampler(SUBJECT, UNIT, p=4, k=2, seed=1), 300),
+            ("small", PKSampler(small_s, small_u, p=4, k=2, seed=2), 100),
+        ],
+        seed=0,
+    )
+    share = np.mean([(default.batch(), default.source)[1] == "small" for _ in range(4000)])
+    assert share == pytest.approx(0.25, abs=0.02)

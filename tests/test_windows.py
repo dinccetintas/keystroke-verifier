@@ -12,6 +12,7 @@ from keystroke.models.windows import (
     KEY_VOCAB,
     WINDOW,
     cmu_windows,
+    concat_windows,
     external_windows,
     make_windows,
     on_clock_grid,
@@ -123,6 +124,19 @@ def test_take_selects_rows_of_every_field():
     assert picked.subject.tolist() == ["b"]
     assert picked.unit.tolist() == ["y"]
     assert picked.hold.shape == (1, WINDOW)
+
+
+def test_concat_lays_windows_end_to_end_in_every_field():
+    a = make_windows(segment("a", "x", 20))
+    b = make_windows(segment("b", "y", 10, hold=0.2))
+
+    both = concat_windows([a, b])
+
+    assert both.subject.tolist() == ["a", "a", "b"]
+    assert both.unit.tolist() == ["x", "x", "y"]
+    np.testing.assert_array_equal(both.hold[2], b.hold[0])
+    np.testing.assert_array_equal(both.flight[:2], a.flight)
+    assert both.key.shape == (3, WINDOW)
 
 
 def test_clock_grid_rule_flags_users_with_most_holds_on_8_ms():

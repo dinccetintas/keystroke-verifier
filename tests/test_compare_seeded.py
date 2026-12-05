@@ -42,9 +42,32 @@ def test_guardrail_still_vetoes():
     assert compare_seeded(cand, REF, sd_seed=0.001).verdict == "rejected by guardrail"
 
 
-def test_seeds_must_match():
-    with pytest.raises(ValueError, match="seeds"):
-        compare_seeded({0: REF[0]}, REF, sd_seed=0.0)
+def test_arms_must_share_a_seed():
+    with pytest.raises(ValueError, match="seed"):
+        compare_seeded({7: REF[0]}, REF, sd_seed=0.0)
+
+
+def test_unequal_seed_sets_compare_the_seed_means():
+    # Decision 012, item 4: A3 (3 seeds) mean minus A0 (5 seeds) mean, per fold.
+    ref = {100 + i: fold_metrics([v] * 10) for i, v in enumerate([0.85, 0.85, 0.85, 0.86, 0.84])}
+    cand = {100 + i: fold_metrics([v] * 10) for i, v in enumerate([0.87, 0.88, 0.89])}
+    result = compare_seeded(cand, ref, sd_seed=0.001)
+    assert result.mean_difference == pytest.approx(0.03)
+    assert result.per_k[10] == pytest.approx(0.03)
+    assert result.n_seeds == 3
+    assert result.seeds_positive == 3
+    assert result.verdict == "real"
+
+
+def test_pairings_are_checked_on_the_shared_seeds_only():
+    ref = {100 + i: fold_metrics([v] * 10) for i, v in enumerate([0.85, 0.85, 0.85, 0.95, 0.85])}
+    cand = {100: fold_metrics([0.90] * 10), 101: fold_metrics([0.90] * 10)}
+    cand[102] = fold_metrics([0.84] * 10)  # below its own pair (0.85)
+    result = compare_seeded(cand, ref, sd_seed=0.001)
+    assert result.mean_difference == pytest.approx(0.88 - 0.87)
+    assert result.seeds_positive == 2
+    assert result.n_seeds == 3
+    assert result.verdict == "inconclusive"
 
 
 def test_seed_sd_is_the_spread_of_ten_fold_means():

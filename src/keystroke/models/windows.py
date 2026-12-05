@@ -13,6 +13,7 @@ encoder's input path decides what to do with them (item 5).
 Aalto users whose holds sit on an 8 ms clock grid are excluded from training (item 3).
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -58,6 +59,12 @@ class Windows:
 
     def _fields(self) -> tuple[np.ndarray, ...]:
         return self.subject, self.unit, self.key, self.shifted, self.hold, self.flight
+
+
+def concat_windows(parts: Sequence[Windows]) -> Windows:
+    """Lay ``parts`` end to end, every field in step (e.g. Aalto then CA-159 for arm A3)."""
+    columns = zip(*(w._fields() for w in parts), strict=True)
+    return Windows(*(np.concatenate(fields) for fields in columns))
 
 
 def make_windows(frame: pd.DataFrame) -> Windows:
