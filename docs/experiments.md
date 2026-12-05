@@ -256,3 +256,26 @@ Diagnostic panel (pooled AUC, mean over k and folds; never used to select):
   less than 0.01, as written. Every external arm pre-trains for 5,000 steps (≈ 2 min per seed), far below the
   budget ceiling.
 - The scaler shift (< 0.4%) confirms decision 011, choice 2. The pilot's weights are not reused in decision 007.
+
+## d5b — decision 009: K ∈ {2, 4, 11} for A0 (2026-12-05, commit `a29ee7b`)
+
+- Command: `uv run python scripts/k_experiment.py`. P = 12, lr 0.0003, steps 500 × 4 / K (K=2: 1000, K=4: 500, K=11: 182), seeds [0, 1, 2, 3, 4], 10 folds. Wall-clock 38 min.
+
+| K | AUC k=10 | AUC k=200 | AUC mean over k (seed sd) | EER | FNR@TNR99 | MAP@R | final loss |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | 0.7924 | 0.9249 | 0.8587 (0.0063) | 0.2213 | 0.7859 | 0.3561 | 1.372 |
+| 4 | 0.7806 | 0.9180 | 0.8493 (0.0038) | 0.2297 | 0.8062 | 0.3306 | 1.193 |
+| 11 | 0.7543 | 0.9032 | 0.8287 (0.0099) | 0.2523 | 0.8340 | 0.2876 | 1.311 |
+
+- sd_seed (largest of the three arms): 0.0099.
+
+- K = 2 minus K = 4: **+0.0094** (threshold 0.0297), folds positive 8/10, seed pairings positive 4/5, **inconclusive** (k = 10: +0.0119, k = 200: +0.0069; guardrail worsening: eer -0.0084, fnr@tnr0.99 -0.0202).
+- K = 11 minus K = 4: **-0.0206** (threshold 0.0297), folds positive 1/10, seed pairings positive 0/5, **inconclusive** (k = 10: -0.0263, k = 200: -0.0148; guardrail worsening: eer +0.0226, fnr@tnr0.99 +0.0279).
+- **P15 (decision 009) held:** no K is really better than K = 4; point estimates ordered K = 2 > 4 > 11, as
+  Chung et al.'s table led us to expect, all within the threshold. **K = 4 is kept.**
+- The threshold is 0.0297, not 0.011: the GRU's seed spread (sd up to 0.0099 at K = 11, 0.0038 at K = 4) is
+  much larger than the deterministic A/A spread. Decision 007's A3 − A0 will face `max(0.011, 3 × sd_seed)`
+  measured on its own seeds; at these spreads a gain must exceed roughly 0.012-0.03.
+- Descriptive only (these runs are never reused, decision 009): A0 at K = 4 reaches 0.8493, below the baseline
+  (0.8537), the by-type no-learning row (0.8554) and E1 (0.9022). P14 is not called here; decision 007's A0
+  with fresh seeds decides it.

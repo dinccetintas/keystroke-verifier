@@ -169,3 +169,14 @@ will be revised before acceptance; the revision says how each was handled.
     10 × 10 crop similarities. Quotes verified as accurate: Snell §2.6, Chung §3.4 and Table 2, GE2E Eq. 8
     and N = 64, M = 10, Type2Branch §IV-A.
 12. Minor: no time cap for D5b (150 fine-tunes + tuning runs).
+
+## Result (2026-12-05, `docs/experiments.md`, entry "d5b", commit `a29ee7b`)
+
+| K | steps | pooled AUC, mean over k (seed sd) | − K = 4 | folds + | seed pairings + | verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 | 1000 | 0.8587 (0.0063) | +0.0094 | 8 / 10 | 4 / 5 | inconclusive |
+| 4 | 500 | 0.8493 (0.0038) | — | — | — | default |
+| 11 | 182 | 0.8287 (0.0099) | −0.0206 | 1 / 10 | 0 / 5 | inconclusive |
+
+sd_seed = 0.0099, threshold 0.0297. **Decision: K = 4 stays** (rule 1). P15 held, including the ordering.
+External arms use K = 4 (CA-159 K = 3), P = 32 (P = 42 for CA-159). Wall-clock 38 minutes, inside the 2-hour cap.
