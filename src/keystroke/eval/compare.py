@@ -10,6 +10,7 @@ amendment 1: 200 pairs, sd 0.0034); decision 007 may raise it for seed noise.
 
 from dataclasses import dataclass
 
+import numpy as np
 import pandas as pd
 
 POOLED = "pooled (one global threshold)"
@@ -69,6 +70,86 @@ def compare_arms(
         folds_positive=folds_positive,
         n_folds=len(per_fold),
         per_k={int(k): float(v) for k, v in per_k.items()},
+        guardrail_worsening=worsening,
+        verdict=verdict,
+    )
+
+
+@dataclass(frozen=True)
+class SeededComparison:
+    """Decision 007's seed rules: seed-averaged difference, fold signs and every seed pairing."""
+
+    mean_difference: float
+    folds_positive: int
+    seeds_positive: int
+    n_seeds: int
+    threshold: float
+    per_k: dict[int, float]
+    guardrail_worsening: dict[str, float]
+    verdict: str
+
+
+def _fold_means(fold_metrics: pd.DataFrame) -> pd.DataFrame:
+    """Per fold, the pooled primary metric and guardrails averaged over ``enroll_k``."""
+    pooled = _pooled(fold_metrics).set_index([*FOLD, "enroll_k"]).sort_index()
+    return pooled[[PRIMARY, *GUARDRAILS]].groupby(level=FOLD).mean()
+
+
+def seed_sd(runs: dict[int, pd.DataFrame]) -> float:
+    """Return the standard deviation across seeds of the 10-fold mean primary metric."""
+    return float(np.std([_fold_means(r)[PRIMARY].mean() for r in runs.values()], ddof=1))
+
+
+def compare_seeded(
+    candidate: dict[int, pd.DataFrame], reference: dict[int, pd.DataFrame], sd_seed: float
+) -> SeededComparison:
+    """Apply decision 002 with decision 007's seed rules to ``candidate - reference``.
+
+    Seeds are paired by index. Real only if the seed-averaged 10-fold mean difference exceeds
+    ``max(THRESHOLD, 3 * sd_seed)``, the seed-averaged per-fold difference is positive in at
+    least 8 folds, every seed pairing's 10-fold mean difference is positive, and no guardrail
+    worsens beyond its limit.
+
+    Raises:
+        ValueError: the arms were not run with the same seeds.
+
+    """
+    if sorted(candidate) != sorted(reference):
+        raise ValueError("Both arms must be run with the same seeds.")
+    diffs = {s: _fold_means(candidate[s]) - _fold_means(reference[s]) for s in candidate}
+    averaged = sum(diffs.values()) / len(diffs)
+    mean_difference = float(averaged[PRIMARY].mean())
+    folds_positive = int((averaged[PRIMARY] > 0).sum())
+    seeds_positive = sum(float(d[PRIMARY].mean()) > 0 for d in diffs.values())
+    worsening = {m: float(averaged[m].mean()) for m in GUARDRAILS}
+    threshold = max(THRESHOLD, 3 * sd_seed)
+
+    if (
+        mean_difference > threshold
+        and folds_positive >= MIN_FOLDS_POSITIVE
+        and seeds_positive == len(diffs)
+    ):
+        guard_ok = all(worsening[m] <= limit for m, limit in GUARDRAILS.items())
+        verdict = "real" if guard_ok else "rejected by guardrail"
+    else:
+        verdict = "inconclusive"
+    per_k = {}
+    for k in (10, 200):
+        values = []
+        for s in candidate:
+            c, r = (
+                _pooled(x[s]).set_index([*FOLD, "enroll_k"]).sort_index()
+                for x in (candidate, reference)
+            )
+            values.append(float((c[PRIMARY] - r[PRIMARY]).xs(k, level="enroll_k").mean()))
+        per_k[k] = float(np.mean(values))
+    return SeededComparison(
+        mean_difference=mean_difference,
+        folds_positive=folds_positive,
+        seeds_positive=seeds_positive,
+        n_seeds=len(diffs),
+        threshold=threshold,
+        per_k=per_k,
         guardrail_worsening=worsening,
         verdict=verdict,
     )
